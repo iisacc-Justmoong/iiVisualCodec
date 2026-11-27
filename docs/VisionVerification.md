@@ -13,16 +13,14 @@
 
 ## 결과와 증거
 
-| 검증 | 결과 | 기록 |
-| --- | --- | --- |
-| Release 전체 회귀 | 10/10 통과 | build/verification.xml |
-| ASan·UBSan 전체 회귀 | 10/10 통과 | build/asan/build/verification.xml |
-| 재배치 전체 소비자·OpenCV 계약·Vision CLI | 4/4 통과 | build/consumer/build/verification.xml |
-| OpenCV·FFmpeg·USD 검색을 끈 Vision 전용 소비자 | 2/2 통과 | build/vision-consumer/build/verification.xml |
-| OpenCV 검색을 끈 이미지 전용 소비자 | 1/1 통과 | build/image-consumer/build/verification.xml |
-| SDK 명칭과 이미지 전용 소스 설정 | 5/5 통과 | SDK/tests/test_module_names.py |
-| 설치 헤더·archive 객체·백엔드 바이트·실제 로드 경로 | 통과 | build/completion-evidence.json |
-| 기존 비디오·USD 외부 도구 호환성 | 통과 | build/interoperability/report.json |
+- 검증: Release 전체 회귀; 결과: 10/10 통과; 기록: build/verification.xml
+- 검증: ASan·UBSan 전체 회귀; 결과: 10/10 통과; 기록: build/asan/build/verification.xml
+- 검증: 재배치 전체 소비자·OpenCV 계약·Vision CLI; 결과: 4/4 통과; 기록: build/consumer/build/verification.xml
+- 검증: OpenCV·FFmpeg·USD 검색을 끈 Vision 전용 소비자; 결과: 2/2 통과; 기록: build/vision-consumer/build/verification.xml
+- 검증: OpenCV 검색을 끈 이미지 전용 소비자; 결과: 1/1 통과; 기록: build/image-consumer/build/verification.xml
+- 검증: SDK 명칭과 이미지 전용 소스 설정; 결과: 5/5 통과; 기록: SDK/tests/test_module_names.py
+- 검증: 설치 헤더·archive 객체·백엔드 바이트·실제 로드 경로; 결과: 통과; 기록: build/completion-evidence.json
+- 검증: 기존 비디오·USD 외부 도구 호환성; 결과: 통과; 기록: build/interoperability/report.json
 
 sanitizer는 iiVisualCodec과 테스트에 적용했다. 사전 빌드한 OpenCV·FFmpeg·OpenUSD 전체를 sanitizer로 다시 빌드한 것은 아니다. 기존 이미지·색 관리·썸네일·비디오·VR/AR·USD·구 API·의존성 계약도 10개 항목에 함께 포함된다.
 

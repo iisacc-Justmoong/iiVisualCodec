@@ -1,0 +1,99 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:f46f53ee836f5a1e17d09804f91f8e8684d4454e51997897065376dcadaf2efb",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/PanoramaConversion.md",
+    "sha256": "3ce3c293508eacc84f8c5a33447c1d5158019478c8be5580174c31266a93fb26",
+    "bytes": 1353,
+    "line_count": 18,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "파노라마 투영 변환",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 파노라마 투영 변환\n",
+      "level": 1,
+      "title": "파노라마 투영 변환"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 7,
+      "raw": "`PanoramaProjectionConverter`는 단안 전체 구면의 2:1 등거리 원통 영상과\n정사각형 큐브맵 6면을 양방향으로 변환하고, 등거리 원통 영상에서 원근\n시점을 추출한다. 구면→원근은 기존 `spatial::render_view`의 시야각·방향\n계약을 따른다. 변환 크기는 호출자가 명시하며 큐브맵 입력은 여섯 면 모두\n같은 크기여야 한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 13,
+      "raw": "큐브맵의 배열 순서는 +X, -X, +Y, -Y, +Z, -Z이다. 좌표계는 +X 오른쪽,\n+Y 위쪽, 전방 -Z이며 영상의 행은 위에서 아래로 증가한다. 출력은 RGBA8이고\n알파를 미리 곱한 상태로 보간한 후 직선 알파로 돌려놓는다. 등거리 원통의\n좌우 경계는 순환하고 극점은 고정한다. 큐브면 경계의 보간 표본은 인접 면에서\n가져온다. 입력 색 공간은 변경하지 않으므로 큐브면은 같은 색 공간이어야 한다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 15,
+      "end_line": 18,
+      "raw": "입력은 호출 동안만 빌려 쓰고 출력은 소유한다. 원본 파일 접근과 저장은 하지\n않으며 잘못된 투영 조합, 크기, stride와 픽셀 예산 초과는 오류이다. 변환은\n이미지 리샘플링이므로 변환을 반복해도 원본 픽셀의 완전한 복원을 보장하지\n않는다. 이 계약은 위치 이동에 필요한 깊이 추정을 수행하지 않는다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "파노라마 투영 변환",
+      "anchor": "파노라마-투영-변환",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0-manual",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

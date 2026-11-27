@@ -1,0 +1,175 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:1890fe015d04d3e0eb6e6c25f6f58980e9ff876daaaa8ce3791b2f31c6b8293e",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/ImageExportOperations.md",
+    "sha256": "73a42653c3d3c7a7730d60c754df0d07861f8b7694b4e7150a67bb16b099f060",
+    "bytes": 2027,
+    "line_count": 32,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "이미지 내보내기 준비 계약",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 이미지 내보내기 준비 계약\n",
+      "level": 1,
+      "title": "이미지 내보내기 준비 계약"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 5,
+      "raw": "이 문서는 이미지 코덱이 이미 제공하는 메모리 입출력 위에 내보내기 선택과\n검증을 더하는 계약이다. 각 실행 객체는 외부 상태를 보유하거나 변경하지 않고\n한 번의 `execute` 호출로 결과 또는 오류를 반환한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 6,
+      "end_line": 6,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "heading",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "## 포맷별 지원\n",
+      "level": 2,
+      "title": "포맷별 지원"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 13,
+      "raw": "`ImageExportFormatCapabilities`는 `image::Format` 하나에 대해 현재 범용\n`image::encode`가 제공하는 동작을 보고한다. PNG, BMP, TGA, WebP, TIFF는\n투명 픽셀을 보존하며 JPEG는 매트 색으로 합성한다. JPEG만 손실 압축이다.\nPNG, JPEG, WebP, TIFF는 ICC 프로필을 기록한다. GIF와 PSD는 읽기 전용이다.\n알 수 없는 포맷은 지원하지 않으며 인식하지 못하는 열거값은 오류이다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 15,
+      "end_line": 17,
+      "raw": "JPEG의 quality는 이미지 품질이며 1부터 100까지이다. WebP는 현재 무손실로\n인코딩하므로 같은 범위의 quality는 압축 노력만 조정하고 손실 품질을 뜻하지\n않는다. 다른 포맷은 명시적 quality 설정을 지원하지 않는다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "heading",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "## 설정과 검증\n",
+      "level": 2,
+      "title": "설정과 검증"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 21,
+      "end_line": 26,
+      "raw": "`ImageExportOptionValidator`는 선택적으로 주어진 quality와 RGB 매트 색을\n포맷별 계약과 대조하고 기존 `image::EncodeOptions`를 반환한다. 쓰기 불가\n포맷, 범위를 벗어난 quality 또는 24비트를 넘는 매트, 해당 포맷이 사용하지\n않는 명시적 옵션은 오류이다. 옵션을 생략하면 기존 인코더의 기본값을 쓴다.\nRGB 매트는 JPEG에만 지정할 수 있다. 검증 성공은 인코딩이나 파일 발행이\n완료되었다는 뜻이 아니다.\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 27,
+      "end_line": 27,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 28,
+      "end_line": 32,
+      "raw": "`JpegExportPreset`은 호출자가 선택한 JPEG quality와 매트를 같은 규칙으로\n확인해 범용 인코더에 전달할 옵션으로 만든다. 매개변수를 생략하면 기존\n인코더와 같은 quality 90, 흰색 매트가 사용된다. 파일 이름과 파일 생성은\n호출자가 관리한다. 입력값과 결과는 소유된 값이며 동시 호출 사이에 공유\n상태가 없다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "이미지 내보내기 준비 계약",
+      "anchor": "이미지-내보내기-준비-계약",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000005",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "포맷별 지원",
+      "anchor": "포맷별-지원",
+      "start_line": 7
+    },
+    {
+      "block_id": "b000011",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "설정과 검증",
+      "anchor": "설정과-검증",
+      "start_line": 19
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0-manual",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

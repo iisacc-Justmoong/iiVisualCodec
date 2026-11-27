@@ -5,30 +5,34 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-| Document | Agent JSON |
-| --- | --- |
-| [`AGENT.md`](../AGENT.md) | [JSON](entrypoints/AGENT.agent.json) |
-| [`README.md`](../README.md) | [JSON](entrypoints/README.agent.json) |
-| [`docs/Asset3D.md`](Asset3D.md) | [JSON](Asset3D.agent.json) |
-| [`docs/BuildLayout.md`](BuildLayout.md) | [JSON](BuildLayout.agent.json) |
-| [`docs/CAD.md`](CAD.md) | [JSON](CAD.agent.json) |
-| [`docs/ColorManagement.md`](ColorManagement.md) | [JSON](ColorManagement.agent.json) |
-| [`docs/Contracts.md`](Contracts.md) | [JSON](Contracts.agent.json) |
-| [`docs/DynamicLinking.md`](DynamicLinking.md) | [JSON](DynamicLinking.agent.json) |
-| [`docs/Geometry.md`](Geometry.md) | [JSON](Geometry.agent.json) |
-| [`docs/GeometryVerification.md`](GeometryVerification.md) | [JSON](GeometryVerification.agent.json) |
-| [`docs/NativeFormats.md`](NativeFormats.md) | [JSON](NativeFormats.agent.json) |
-| [`docs/OpenCV.md`](OpenCV.md) | [JSON](OpenCV.agent.json) |
-| [`docs/Packaging.md`](Packaging.md) | [JSON](Packaging.agent.json) |
-| [`docs/RuntimeRetirement.md`](RuntimeRetirement.md) | [JSON](RuntimeRetirement.agent.json) |
-| [`docs/SourceLayout.md`](SourceLayout.md) | [JSON](SourceLayout.agent.json) |
-| [`docs/Spatial.md`](Spatial.md) | [JSON](Spatial.agent.json) |
-| [`docs/Thumbnails.md`](Thumbnails.md) | [JSON](Thumbnails.agent.json) |
-| [`docs/USD.md`](USD.md) | [JSON](USD.agent.json) |
-| [`docs/Verification.md`](Verification.md) | [JSON](Verification.agent.json) |
-| [`docs/Video.md`](Video.md) | [JSON](Video.agent.json) |
-| [`docs/VisionAI.md`](VisionAI.md) | [JSON](VisionAI.agent.json) |
-| [`docs/VisionVerification.md`](VisionVerification.md) | [JSON](VisionVerification.agent.json) |
-| [`docs/documentation-structure.md`](documentation-structure.md) | [JSON](documentation-structure.agent.json) |
-| [`example/README.md`](../example/README.md) | [JSON](mirrors/example/README.agent.json) |
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)
+- Document: [`docs/Asset3D.md`](Asset3D.md); Agent JSON: [JSON](Asset3D.agent.json)
+- Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)
+- Document: [`docs/CAD.md`](CAD.md); Agent JSON: [JSON](CAD.agent.json)
+- Document: [`docs/ColorManagement.md`](ColorManagement.md); Agent JSON: [JSON](ColorManagement.agent.json)
+- Document: [`docs/Contracts.md`](Contracts.md); Agent JSON: [JSON](Contracts.agent.json)
+- Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)
+- Document: [`docs/Geometry.md`](Geometry.md); Agent JSON: [JSON](Geometry.agent.json)
+- Document: [`docs/GeometryVerification.md`](GeometryVerification.md); Agent JSON: [JSON](GeometryVerification.agent.json)
+- Document: [`docs/ImageExportOperations.md`](ImageExportOperations.md); Agent JSON: [JSON](ImageExportOperations.agent.json)
+- Document: [`docs/MediaAndSceneOperations.md`](MediaAndSceneOperations.md); Agent JSON: [JSON](MediaAndSceneOperations.agent.json)
+- Document: [`docs/NativeFormats.md`](NativeFormats.md); Agent JSON: [JSON](NativeFormats.agent.json)
+- Document: [`docs/OpenCV.md`](OpenCV.md); Agent JSON: [JSON](OpenCV.agent.json)
+- Document: [`docs/Packaging.md`](Packaging.md); Agent JSON: [JSON](Packaging.agent.json)
+- Document: [`docs/PanoramaConversion.md`](PanoramaConversion.md); Agent JSON: [JSON](PanoramaConversion.agent.json)
+- Document: [`docs/PythonVisualOperations.md`](PythonVisualOperations.md); Agent JSON: [JSON](PythonVisualOperations.agent.json)
+- Document: [`docs/ReliefExtrusion.md`](ReliefExtrusion.md); Agent JSON: [JSON](ReliefExtrusion.agent.json)
+- Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)
+- Document: [`docs/SourceLayout.md`](SourceLayout.md); Agent JSON: [JSON](SourceLayout.agent.json)
+- Document: [`docs/Spatial.md`](Spatial.md); Agent JSON: [JSON](Spatial.agent.json)
+- Document: [`docs/Thumbnails.md`](Thumbnails.md); Agent JSON: [JSON](Thumbnails.agent.json)
+- Document: [`docs/USD.md`](USD.md); Agent JSON: [JSON](USD.agent.json)
+- Document: [`docs/Verification.md`](Verification.md); Agent JSON: [JSON](Verification.agent.json)
+- Document: [`docs/Video.md`](Video.md); Agent JSON: [JSON](Video.agent.json)
+- Document: [`docs/VisionAI.md`](VisionAI.md); Agent JSON: [JSON](VisionAI.agent.json)
+- Document: [`docs/VisionOperations.md`](VisionOperations.md); Agent JSON: [JSON](VisionOperations.agent.json)
+- Document: [`docs/VisionVerification.md`](VisionVerification.md); Agent JSON: [JSON](VisionVerification.agent.json)
+- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
+- Document: [`example/README.md`](../example/README.md); Agent JSON: [JSON](Mirrors/Example/README.agent.json)
 <!-- workspace-docs:document-map:end -->

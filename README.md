@@ -17,18 +17,16 @@ original display matrix and rotation tag, source pixel format, container and
 audio stream count. Decoded pixels stay in their coded orientation; the caller
 chooses how to apply the presentation transform and handle other streams.
 
-| Component / CMake target | Features |
-| --- | --- |
-| `iiVisualCodec::Image` | PNG, JPEG, BMP, GIF, TGA, composite PSD, WebP and TIFF decoding; PNG/JPEG/BMP/TGA/WebP/TIFF encoding; ICC conversion and thumbnails |
-| `iiVisualCodec::Spatial` | Packed stereo split/join, 360° equirectangular perspective viewports, camera intrinsics, poses and depth-to-world point clouds |
-| `iiVisualCodec::Video` | Bounded memory demux/decode/encode, RGBA frames, rational timestamps, MP4/MOV/Matroska/AVI and standard spherical/stereo metadata through FFmpeg |
-| `iiVisualCodec::USD` | Native OpenUSD stages, USDA/USDC/USDZ, meshes, cameras, Preview Surface materials and textures, point clouds, transforms and time samples |
-| `iiVisualCodec::Vision` | Objects, boxes, keypoints, masks, tensors, model/preprocessor/detector interfaces, YOLO decoding, source coordinates, NMS and classification |
-| `iiVisualCodec::OpenCV` | Owned Mat interop, image operations, Canny/regions, ORB, optical flow, annotation and vision preprocessing |
-| `iiVisualCodec::Geometry` | Owned triangle meshes, normals, UVs, materials, textures, hierarchy/instances, affine transforms, units, winding and bounds; no 3D backend required |
-| `iiVisualCodec::Asset3D` | Memory-only Assimp static asset exchange: glTF/GLB, OBJ/MTL, STL, PLY, COLLADA and FBX; 3DS import |
-| `iiVisualCodec::CAD` | Open CASCADE exact shapes, primitives, extrusion, Boolean operations, metrics, tessellation, STEP/BREP memory exchange and explicit IGES file input |
-| `iiVisualCodec::iiVisualCodec` | All requested package components |
+- Component / CMake target: `iiVisualCodec::Image`; Features: PNG, JPEG, BMP, GIF, TGA, composite PSD, WebP and TIFF decoding; PNG/JPEG/BMP/TGA/WebP/TIFF encoding; ICC conversion and thumbnails
+- Component / CMake target: `iiVisualCodec::Spatial`; Features: Packed stereo split/join, 360° equirectangular perspective viewports, camera intrinsics, poses and depth-to-world point clouds
+- Component / CMake target: `iiVisualCodec::Video`; Features: Bounded memory demux/decode/encode, RGBA frames, rational timestamps, MP4/MOV/Matroska/AVI and standard spherical/stereo metadata through FFmpeg
+- Component / CMake target: `iiVisualCodec::USD`; Features: Native OpenUSD stages, USDA/USDC/USDZ, meshes, cameras, Preview Surface materials and textures, point clouds, transforms and time samples
+- Component / CMake target: `iiVisualCodec::Vision`; Features: Objects, boxes, keypoints, masks, tensors, model/preprocessor/detector interfaces, YOLO decoding, source coordinates, NMS and classification
+- Component / CMake target: `iiVisualCodec::OpenCV`; Features: Owned Mat interop, image operations, Canny/regions, ORB, optical flow, annotation and vision preprocessing
+- Component / CMake target: `iiVisualCodec::Geometry`; Features: Owned triangle meshes, normals, UVs, materials, textures, hierarchy/instances, affine transforms, units, winding and bounds; no 3D backend required
+- Component / CMake target: `iiVisualCodec::Asset3D`; Features: Memory-only Assimp static asset exchange: glTF/GLB, OBJ/MTL, STL, PLY, COLLADA and FBX; 3DS import
+- Component / CMake target: `iiVisualCodec::CAD`; Features: Open CASCADE exact shapes, primitives, extrusion, Boolean operations, metrics, tessellation, STEP/BREP memory exchange and explicit IGES file input
+- Component / CMake target: `iiVisualCodec::iiVisualCodec`; Features: All requested package components
 
 ```cmake
 find_package(iiVisualCodec 0.4 CONFIG REQUIRED COMPONENTS Image Spatial Video USD Vision OpenCV Geometry Asset3D CAD)
@@ -69,6 +67,7 @@ WebP >= 1 and TIFF >= 4.5; Linux ICC conversion also needs Little CMS 2.
 
 ```sh
 python3 tools/bootstrap_dependencies.py --jobs 4
+python3 -B tools/prepare_python_bindings.py
 export PKG_CONFIG_PATH="$PWD/resources/dependencies/prefix/lib/pkgconfig"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PWD/resources/dependencies/prefix" \
@@ -136,3 +135,13 @@ loaded by this example. See [the runtime retirement contract](docs/RuntimeRetire
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+## Visual operations
+
+The image export, media probe, segmentation interface, focus, tracking, reframing,
+panorama, alpha-height relief, and scene payload operations are described in the
+[operation guides](docs/README.md). Desktop builds also provide the `iivisualcodec`
+Python module. Prepare its pinned pybind11 dependency with `python3 -B
+tools/prepare_python_bindings.py` before configuring, or explicitly disable it with
+`-DIIVISUALCODEC_PYTHON=OFF`. The segmentation interfaces do not yet include built-in
+subject or sky models.

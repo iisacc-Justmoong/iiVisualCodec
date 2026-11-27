@@ -1,0 +1,113 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:98419874a4a9fef784285c1a3087ff709bff415cf07d5261e12808f1a67f6f0b",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/ReliefExtrusion.md",
+    "sha256": "ff62ce16b22c4b109b14ee55e61c666887e4a73a551ba9fc47c2b4f4eab91014",
+    "bytes": 1657,
+    "line_count": 23,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "알파 높이 맵 3D 돌출",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 알파 높이 맵 3D 돌출\n",
+      "level": 1,
+      "title": "알파 높이 맵 3D 돌출"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 8,
+      "raw": "`CanvasOutlineExtrusion`, `SelectionMaskExtrusion`, `VectorPathExtrusion`은\n각각 이미지의 알파, 단일 채널 선택 마스크, 벡터 경로의 래스터 커버리지를\n높이 맵으로 해석하여 `geometry::Mesh`를 반환한다. 알파 0은 빈 공간이며\n나머지는 `최대 깊이 × 알파 / 255`이다. 이는 실제 깊이의 측정이나 복원이\n아니라 사용자가 정한 깊이 범위에 대한 형상화이다. RGB 입력은 전체가 불투명한\n캔버스로 취급한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 10,
+      "end_line": 14,
+      "raw": "호출자는 픽셀 크기와 최대 깊이를 미터로 지정한다. 원본의 오른쪽이 +X,\n아래쪽이 -Y이며 깊이는 +Z이다. 각 픽셀 셀의 윗면·아랫면과 높이가 낮은\n이웃을 향한 면을 삼각형으로 생성한다. 면별로 정점이 독립적이므로 인접 정점\n용접이나 정확한 CAD BRep은 제공하지 않는다. 알파가 전부 0인 입력은 빈\n메시를 반환한다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 16,
+      "end_line": 19,
+      "raw": "벡터 경로는 닫힌 윤곽 여러 개와 직선·3차 베지어 구간을 받는다. 마지막\n끝점은 윤곽 시작점에 자동으로 연결되며 짝홀수 규칙으로 구멍을 표현한다.\n곡선 분할 수와 픽셀당 표본 수는 호출자가 선택한다. 커버리지는 같은 높이\n맵 규칙을 따르므로 앤티앨리어싱된 가장자리는 낮은 높이가 된다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 21,
+      "end_line": 23,
+      "raw": "입력과 출력의 수명은 호출자가 관리하며 객체는 파일이나 공유 상태에 접근하지\n않는다. 치수, stride, 좌표, 단위, 래스터 연산량과 메시 정점·인덱스·바이트\n한도를 검증한다. 한도를 넘으면 부분 메시 대신 오류를 반환한다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "알파 높이 맵 3D 돌출",
+      "anchor": "알파-높이-맵-3d-돌출",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0-manual",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

@@ -8,16 +8,14 @@
 
 ## 실행 결과
 
-| 검증 | 결과 | 증거 |
-| --- | --- | --- |
-| Release 전체 계약 | 8/8 통과 | build/verification.xml |
-| ASan·UBSan 전체 계약 | 8/8 통과 | build/asan/build/verification.xml |
-| 재배치 패키지의 새 API와 기존 이름 소비자 | 2/2 통과 | build/consumer/build/verification.xml |
-| FFmpeg/OpenUSD 검색을 끈 이미지 전용 소비자 | 1/1 통과 | build/image-consumer/build/verification.xml |
-| 외부 비디오·USD 도구 호환성 | 통과 | build/interoperability/report.json |
-| 설치 헤더·라이브러리 객체·실제 로드 경로 | 통과 | build/completion-evidence.json, build/consumer-libraries.log |
-| SDK 이름·등록 관련 테스트 | 5/5 통과 | SDK/tests/test_module_names.py |
-| Workspace 동기화 도구의 픽스처 테스트 | 11/11 통과 | SDK/tests/test_sync_workspace.py |
+- 검증: Release 전체 계약; 결과: 8/8 통과; 증거: build/verification.xml
+- 검증: ASan·UBSan 전체 계약; 결과: 8/8 통과; 증거: build/asan/build/verification.xml
+- 검증: 재배치 패키지의 새 API와 기존 이름 소비자; 결과: 2/2 통과; 증거: build/consumer/build/verification.xml
+- 검증: FFmpeg/OpenUSD 검색을 끈 이미지 전용 소비자; 결과: 1/1 통과; 증거: build/image-consumer/build/verification.xml
+- 검증: 외부 비디오·USD 도구 호환성; 결과: 통과; 증거: build/interoperability/report.json
+- 검증: 설치 헤더·라이브러리 객체·실제 로드 경로; 결과: 통과; 증거: build/completion-evidence.json, build/consumer-libraries.log
+- 검증: SDK 이름·등록 관련 테스트; 결과: 5/5 통과; 증거: SDK/tests/test_module_names.py
+- 검증: Workspace 동기화 도구의 픽스처 테스트; 결과: 11/11 통과; 증거: SDK/tests/test_sync_workspace.py
 
 8개 CTest 항목은 이미지 형식·색 관리·썸네일·VR/AR 공간 변환·비디오·USD·기존 API 호환·의존성 배포 도구이다. sanitizer 검증은 iiVisualCodec과 테스트에 적용되었으며, FFmpeg/OpenUSD/이미지 코덱 전체를 sanitizer로 재컴파일했다는 의미는 아니다.
 

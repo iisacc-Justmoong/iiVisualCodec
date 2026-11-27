@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Packaging.md",
-    "sha256": "9691abd94385a28f7adeb0f0bb61d2f513e5e0c1955658c69edfe2780a8bd5d7",
-    "bytes": 8865,
-    "line_count": 57,
+    "sha256": "005a8bc47ccf0088b9267b30132b7f13e23daba90db1dbcfca4044a808cade08",
+    "bytes": 9438,
+    "line_count": 59,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -308,6 +308,20 @@
       "start_line": 57,
       "end_line": 57,
       "raw": "OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 58,
+      "end_line": 58,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "macOS Video 키트의 최소 지원 버전은 FFmpeg뿐 아니라 OpenH264를 비롯한 모든 공유 라이브러리에서 확인한다. 기존 바이너리는 배포 대상 환경 변수만 바꿔서는 수정되지 않으므로 필요한 경우 `build/`의 새 빌드 디렉터리에서 다시 빌드한다. 로컬 OpenH264 2.6.0은 macOS 12 대상으로 재빌드하여 기존 공개 심볼과 디코더 생성, FFmpeg를 통한 H.264 인코딩·디코딩을 현재 macOS 호스트에서 확인했다. macOS 12 장치에서의 실행 검증은 별도로 필요하다.\n"
     }
   ],
   "outline": [
@@ -406,6 +420,13 @@
         "block_id": "b000039",
         "line": 57,
         "text": "OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000041",
+        "line": 59,
+        "text": "macOS Video 키트의 최소 지원 버전은 FFmpeg뿐 아니라 OpenH264를 비롯한 모든 공유 라이브러리에서 확인한다. 기존 바이너리는 배포 대상 환경 변수만 바꿔서는 수정되지 않으므로 필요한 경우 `build/`의 새 빌드 디렉터리에서 다시 빌드한다. 로컬 OpenH264 2.6.0은 macOS 12 대상으로 재빌드하여 기존 공개 심볼과 디코더 생성, FFmpeg를 통한 H.264 인코딩·디코딩을 현재 macOS 호스트에서 확인했다. macOS 12 장치에서의 실행 검증은 별도로 필요하다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }

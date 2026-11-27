@@ -20,6 +20,11 @@ option(IIVISUALCODEC_OPENCV "Build OpenCV image processing and feature tracking"
 option(IIVISUALCODEC_3D "Build Assimp static 3D asset exchange" ON)
 option(IIVISUALCODEC_CAD "Build Open CASCADE exact CAD exchange/modeling" ON)
 option(IIVISUALCODEC_SANITIZE "Instrument iiVisualCodec contracts with ASan/UBSan" OFF)
+set(_visual_python_default ON)
+if(EMSCRIPTEN OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(_visual_python_default OFF)
+endif()
+option(IIVISUALCODEC_PYTHON "Build the desktop Python visual operations API" ${_visual_python_default})
 find_package(PNG 1.6 REQUIRED)
 find_package(JPEG REQUIRED)
 set(IIVISUALCODEC_JPEG_ABI "${JPEG_VERSION}")
@@ -32,14 +37,20 @@ find_package(TIFF 4.5 REQUIRED)
 set(_visual_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/VisualCodec.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Image/ImageCodec.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Image/ExportOperations.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Spatial/Spatial.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Spatial/PanoramaProjectionConverter.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Video/VideoCodec.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Video/MediaImportProbe.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/USD/UsdCodec.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/Vision.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/VisionOperations.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/OpenCV.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/OpenCVBridge.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/Geometry.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/ReliefExtrusion.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset3D/Asset3D.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset3D/SceneAssetPayload.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/CAD/CadCodec.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/USD/UsdGeometry.h"
 )
@@ -82,7 +93,7 @@ function(visual_library target component)
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} FRAMEWORK DESTINATION ${CMAKE_INSTALL_LIBDIR})
     install(EXPORT iiVisualCodec${component}Targets NAMESPACE iiVisualCodec:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiVisualCodec)
 endfunction()
-visual_library(iiVisualCodecImage Image src/Image/ImageCodec.cpp src/Image/Jpeg.c
+visual_library(iiVisualCodecImage Image src/Image/ImageCodec.cpp src/Image/ExportOperations.cpp src/Image/Jpeg.c
     src/Image/Extended.cpp src/Image/Metadata.cpp src/Image/Thumbnail.cpp)
 if(APPLE)
     target_sources(iiVisualCodecImage PRIVATE src/Image/ColorMac.cpp)
@@ -100,16 +111,16 @@ else()
 endif()
 target_link_libraries(iiVisualCodecImage PRIVATE PNG::PNG JPEG::JPEG TIFF::TIFF ZLIB::ZLIB WebP::webp)
 target_include_directories(iiVisualCodecImage PRIVATE third_party/stb)
-visual_library(iiVisualCodecSpatial Spatial src/Spatial/Spatial.cpp)
+visual_library(iiVisualCodecSpatial Spatial src/Spatial/Spatial.cpp src/Spatial/PanoramaProjectionConverter.cpp)
 target_link_libraries(iiVisualCodecSpatial PUBLIC iiVisualCodec::Image)
-visual_library(iiVisualCodecVision Vision src/Vision/Vision.cpp)
+visual_library(iiVisualCodecVision Vision src/Vision/Vision.cpp src/Vision/VisionOperations.cpp)
 target_link_libraries(iiVisualCodecVision PUBLIC iiVisualCodec::Image)
-visual_library(iiVisualCodecGeometry Geometry src/Geometry/Geometry.cpp)
+visual_library(iiVisualCodecGeometry Geometry src/Geometry/Geometry.cpp src/Geometry/ReliefExtrusion.cpp)
 target_link_libraries(iiVisualCodecGeometry PUBLIC iiVisualCodec::Image)
 set(IIVISUALCODEC_COMPONENTS Image Spatial Vision Geometry)
 if(IIVISUALCODEC_3D)
     find_package(assimp 6 CONFIG REQUIRED)
-    visual_library(iiVisualCodecAsset3D Asset3D src/Asset3D/Asset3D.cpp)
+    visual_library(iiVisualCodecAsset3D Asset3D src/Asset3D/Asset3D.cpp src/Asset3D/SceneAssetPayload.cpp)
     target_link_libraries(iiVisualCodecAsset3D PUBLIC iiVisualCodec::Geometry PRIVATE assimp::assimp)
     list(APPEND IIVISUALCODEC_COMPONENTS Asset3D)
 endif()
@@ -129,7 +140,7 @@ endif()
 if(IIVISUALCODEC_VIDEO)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(VisualFFmpeg REQUIRED IMPORTED_TARGET libavformat>=62 libavcodec>=62 libavutil>=60 libswscale>=9)
-    visual_library(iiVisualCodecVideo Video src/Video/VideoCodec.cpp)
+    visual_library(iiVisualCodecVideo Video src/Video/VideoCodec.cpp src/Video/MediaImportProbe.cpp)
     target_link_libraries(iiVisualCodecVideo PUBLIC iiVisualCodec::Spatial PRIVATE PkgConfig::VisualFFmpeg)
     list(APPEND IIVISUALCODEC_COMPONENTS Video)
 endif()
@@ -138,6 +149,36 @@ if(IIVISUALCODEC_USD)
     visual_library(iiVisualCodecUSD USD src/USD/UsdCodec.cpp src/USD/UsdGeometry.cpp)
     target_link_libraries(iiVisualCodecUSD PUBLIC iiVisualCodec::Spatial iiVisualCodec::Geometry PRIVATE usd usdGeom usdShade usdUtils)
     list(APPEND IIVISUALCODEC_COMPONENTS USD)
+endif()
+if(IIVISUALCODEC_PYTHON)
+    find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
+    set(PYBIND11_FINDPYTHON ON)
+    set(PYBIND11_TEST OFF)
+    set(_visual_pybind_source "${CMAKE_CURRENT_SOURCE_DIR}/resources/dependencies/sources/pybind11-3.0.1")
+    if(NOT EXISTS "${_visual_pybind_source}/CMakeLists.txt")
+        message(FATAL_ERROR "Prepare Python bindings with: python3 -B tools/prepare_python_bindings.py (or set IIVISUALCODEC_PYTHON=OFF)")
+    endif()
+    add_subdirectory("${_visual_pybind_source}" "${CMAKE_CURRENT_BINARY_DIR}/pybind11" EXCLUDE_FROM_ALL)
+    pybind11_add_module(iivisualcodec MODULE src/Python/VisualOperations.cpp)
+    target_compile_features(iivisualcodec PRIVATE cxx_std_23)
+    target_include_directories(iivisualcodec PRIVATE src/Image)
+    target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::Image iiVisualCodec::Spatial iiVisualCodec::Vision iiVisualCodec::Geometry)
+    target_compile_definitions(iivisualcodec PRIVATE
+        IIVISUALCODEC_PYTHON_VIDEO=$<BOOL:${IIVISUALCODEC_VIDEO}>
+        IIVISUALCODEC_PYTHON_ASSET3D=$<BOOL:${IIVISUALCODEC_3D}>)
+    if(IIVISUALCODEC_VIDEO)
+        target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::Video)
+    endif()
+    if(IIVISUALCODEC_3D)
+        target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::Asset3D)
+    endif()
+    if(APPLE)
+        set_property(TARGET iivisualcodec APPEND PROPERTY INSTALL_RPATH "@loader_path/..")
+    elseif(UNIX)
+        set_property(TARGET iivisualcodec APPEND PROPERTY INSTALL_RPATH "$ORIGIN/..")
+    endif()
+    install(TARGETS iivisualcodec LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/python RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/python)
+    install(FILES "${_visual_pybind_source}/LICENSE" DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/iiVisualCodec-pybind11)
 endif()
 add_library(iiVisualCodec INTERFACE)
 add_library(iiVisualCodec::iiVisualCodec ALIAS iiVisualCodec)
@@ -196,8 +237,15 @@ if(BUILD_TESTING)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/shared_target_type.cmake")
         endforeach()
         foreach(_component IN ITEMS Image Spatial)
+            # The link audit must inspect a binary that actually calls the
+            # component; linkers may omit an unused transitive shared library.
+            if(_component STREQUAL "Spatial")
+                set(_link_test_target iiVisualCodec_spatial)
+            else()
+                set(_link_test_target iiVisualCodec_contracts)
+            endif()
             add_test(NAME "iiVisualCodec.shared_link.${_component}" COMMAND "${CMAKE_COMMAND}"
-                "-DIMAGE=$<TARGET_FILE:iiVisualCodec_contracts>"
+                "-DIMAGE=$<TARGET_FILE:${_link_test_target}>"
                 "-DEXPECTED=$<TARGET_FILE:iiVisualCodec${_component}>"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/shared_link.cmake")
         endforeach()
@@ -205,13 +253,39 @@ if(BUILD_TESTING)
     add_executable(iiVisualCodec_vision tests/vision.cpp)
     target_link_libraries(iiVisualCodec_vision PRIVATE iiVisualCodec::Vision)
     add_test(NAME iiVisualCodec.vision COMMAND iiVisualCodec_vision)
+    add_executable(iiVisualCodec_module_import tests/module_import.cpp)
+    target_link_libraries(iiVisualCodec_module_import PRIVATE iiVisualCodec::iiVisualCodec)
+    target_compile_definitions(iiVisualCodec_module_import PRIVATE
+        IIVISUALCODEC_TEST_VIDEO=$<BOOL:${IIVISUALCODEC_VIDEO}>
+        IIVISUALCODEC_TEST_ASSET3D=$<BOOL:${IIVISUALCODEC_3D}>)
+    add_test(NAME iiVisualCodec.module_import COMMAND iiVisualCodec_module_import)
+    add_executable(iiVisualCodec_vision_operations tests/vision_operations.cpp)
+    target_link_libraries(iiVisualCodec_vision_operations PRIVATE iiVisualCodec::Vision)
+    add_test(NAME iiVisualCodec.vision_operations COMMAND iiVisualCodec_vision_operations)
+    add_executable(iiVisualCodec_panorama_conversion tests/panorama_conversion.cpp)
+    target_link_libraries(iiVisualCodec_panorama_conversion PRIVATE iiVisualCodec::Spatial)
+    add_test(NAME iiVisualCodec.panorama_conversion COMMAND iiVisualCodec_panorama_conversion)
+    add_executable(iiVisualCodec_image_export_operations tests/image_export_operations.cpp)
+    target_link_libraries(iiVisualCodec_image_export_operations PRIVATE iiVisualCodec::Image)
+    add_test(NAME iiVisualCodec.image_export_operations COMMAND iiVisualCodec_image_export_operations)
     add_executable(iiVisualCodec_geometry tests/geometry.cpp)
     target_link_libraries(iiVisualCodec_geometry PRIVATE iiVisualCodec::Geometry)
     add_test(NAME iiVisualCodec.geometry COMMAND iiVisualCodec_geometry)
+    add_executable(iiVisualCodec_relief_extrusion tests/relief_extrusion.cpp)
+    target_link_libraries(iiVisualCodec_relief_extrusion PRIVATE iiVisualCodec::Geometry)
+    add_test(NAME iiVisualCodec.relief_extrusion COMMAND iiVisualCodec_relief_extrusion)
+    if(IIVISUALCODEC_PYTHON)
+        add_test(NAME iiVisualCodec.python_visual_operations COMMAND "${CMAKE_COMMAND}" -E env
+            "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_visual_operations.py")
+    endif()
     if(IIVISUALCODEC_3D)
         add_executable(iiVisualCodec_asset3d tests/asset3d.cpp)
         target_link_libraries(iiVisualCodec_asset3d PRIVATE iiVisualCodec::Asset3D)
         visual_resource_test(iiVisualCodec.asset3d "$<TARGET_FILE:iiVisualCodec_asset3d>" "@WORK@")
+        add_executable(iiVisualCodec_scene_payload tests/scene_payload.cpp)
+        target_link_libraries(iiVisualCodec_scene_payload PRIVATE iiVisualCodec::Asset3D)
+        add_test(NAME iiVisualCodec.scene_payload COMMAND iiVisualCodec_scene_payload)
     endif()
     if(IIVISUALCODEC_CAD)
         add_executable(iiVisualCodec_cad tests/cad.cpp)
@@ -228,6 +302,9 @@ if(BUILD_TESTING)
         add_executable(iiVisualCodec_video tests/video.cpp)
         target_link_libraries(iiVisualCodec_video PRIVATE iiVisualCodec::Video)
         visual_resource_test(iiVisualCodec.video "$<TARGET_FILE:iiVisualCodec_video>" "@WORK@")
+        add_executable(iiVisualCodec_media_probe tests/media_probe.cpp)
+        target_link_libraries(iiVisualCodec_media_probe PRIVATE iiVisualCodec::Video)
+        add_test(NAME iiVisualCodec.media_probe COMMAND iiVisualCodec_media_probe)
         add_executable(iiVisualCodec_video_display tests/video_display.cpp)
         target_link_libraries(iiVisualCodec_video_display PRIVATE iiVisualCodec::Video)
         target_compile_definitions(iiVisualCodec_video_display PRIVATE

@@ -1,11 +1,17 @@
 #pragma once
 #include <iiVisualCodec/ImageCodec.h>
+#include <iiVisualCodec/ExportOperations.h>
 #include <iiVisualCodec/Spatial.h>
+#include <iiVisualCodec/PanoramaProjectionConverter.h>
 #include <iiVisualCodec/VideoCodec.h>
+#include <iiVisualCodec/MediaImportProbe.h>
 #include <iiVisualCodec/UsdCodec.h>
 #include <iiVisualCodec/Vision.h>
+#include <iiVisualCodec/VisionOperations.h>
 #include <iiVisualCodec/OpenCV.h>
 #include <iiVisualCodec/Geometry.h>
+#include <iiVisualCodec/ReliefExtrusion.h>
 #include <iiVisualCodec/Asset3D.h>
+#include <iiVisualCodec/SceneAssetPayload.h>
 #include <iiVisualCodec/CadCodec.h>
 #include <iiVisualCodec/UsdGeometry.h>

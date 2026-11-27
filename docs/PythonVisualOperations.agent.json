@@ -1,0 +1,99 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:163aaf71ea8b5fbc36bc90f978379027e87c3e993a59f64c6d3bdcd490983fb8",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/PythonVisualOperations.md",
+    "sha256": "fa28b7636cd0dc3a63f5e12cdf1b8ccf16c1c466f6f7f76e2c5240443517864f",
+    "bytes": 1644,
+    "line_count": 23,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "Python 영상 객체 API",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Python 영상 객체 API\n",
+      "level": 1,
+      "title": "Python 영상 객체 API"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 6,
+      "raw": "`iivisualcodec` Python 모듈은 C++ 객체의 메모리 기반 실행 계약을 제공한다.\nRGBA 픽셀과 마스크는 Python `bytes`에서 소유형 데이터 객체로 복사하며 반환한\n메시·마스크·번들도 Python이 소유한다. 오류는 Python 예외로 전달한다.\n파일 저장, 모델 공급, 추적 상태와 실행 순서는 Python 호출자가 관리한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 8,
+      "end_line": 12,
+      "raw": "정지 이미지·공간·영상 인식·메시 객체는 기본 구성요소이며 동영상 탐지와\n장면 번들 교환은 각각 Video와 Asset3D를 빌드한 경우에만 제공한다.\n`SubjectSegmentationBackend`와 `SkySegmentationBackend`의 호출자 구현은\n정해진 이미지와 마스크 계약을 따라야 한다. 이 인터페이스만으로 내장 모델이\n준비되었다고 간주하지 않는다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 14,
+      "end_line": 23,
+      "raw": "데스크톱 빌드는 기본적으로 Python 확장을 포함한다. `python3 -B\ntools/prepare_python_bindings.py`는 BSD-3-Clause 라이선스의 pybind11 3.0.1을\n고정 SHA-256으로 검증해 `resources/dependencies/`에 준비한다. Python 개발\n헤더가 필요하며 `IIVISUALCODEC_PYTHON=OFF`로 확장을 제외할 수 있다.\niOS·Emscripten에서는 기본적으로 확장을 빌드하지 않는다. 설치된 확장은\n설치 접두사의 `lib/python`에서 가져온다.\n예를 들어 `iivisualcodec.JpegExportPreset().execute(90, 0xffffff)`는 JPEG\n설정을 반환한다. Video·Asset3D를 포함한 확장은 기존 네이티브 백엔드 공유\n라이브러리도 필요하다. Windows에서는 설치된 DLL 디렉터리를 Python 호출자가\n검색 경로에 추가해야 한다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Python 영상 객체 API",
+      "anchor": "python-영상-객체-api",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0-manual",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}
