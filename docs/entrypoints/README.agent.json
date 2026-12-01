@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "60a68efb4bbfe9c0fcfded99c78d39fceeecd41a49bbdda0ee96f81bc04f33c1",
-    "bytes": 9266,
-    "line_count": 147,
+    "sha256": "ace458ba3b4944544c14fa8442ee4a405c150db45ecc23f2ce7b1629da1a116d",
+    "bytes": 9414,
+    "line_count": 149,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -70,22 +70,22 @@
       "id": "b000007",
       "kind": "paragraph",
       "start_line": 12,
-      "end_line": 18,
-      "raw": "Version 0.4.2 adds cooperative video decode cancellation, reports whether the decoder\nhad to synthesize a missing timestamp, and declares the exact rate of uniformly timed\nencoded frames when the backend can represent it. It also reports decoded frame\ndisplay matrices that differ from the stream matrix. Version 0.4.1 added video display inspection for coded dimensions, sample aspect ratio, the\noriginal display matrix and rotation tag, source pixel format, container and\naudio stream count. Decoded pixels stay in their coded orientation; the caller\nchooses how to apply the presentation transform and handle other streams.\n"
+      "end_line": 20,
+      "raw": "Version 0.4.3 adds a video stream inventory so consumers can detect audio,\nsubtitles, attachments and other streams before a frame-only conversion.\nVersion 0.4.2 adds cooperative video decode cancellation, reports whether the decoder\nhad to synthesize a missing timestamp, and declares the exact rate of uniformly timed\nencoded frames when the backend can represent it. It also reports decoded frame\ndisplay matrices that differ from the stream matrix. Version 0.4.1 added video display inspection for coded dimensions, sample aspect ratio, the\noriginal display matrix and rotation tag, source pixel format, container and\naudio stream count. Decoded pixels stay in their coded orientation; the caller\nchooses how to apply the presentation transform and handle other streams.\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 19,
-      "end_line": 19,
+      "start_line": 21,
+      "end_line": 21,
       "raw": "\n"
     },
     {
       "id": "b000009",
-      "start_line": 20,
-      "end_line": 29,
-      "raw": "- Component / CMake target: `iiVisualCodec::Image`; Features: PNG, JPEG, BMP, GIF, TGA, composite PSD, WebP and TIFF decoding; PNG/JPEG/BMP/TGA/WebP/TIFF encoding; ICC conversion and thumbnails\n- Component / CMake target: `iiVisualCodec::Spatial`; Features: Packed stereo split/join, 360° equirectangular perspective viewports, camera intrinsics, poses and depth-to-world point clouds\n- Component / CMake target: `iiVisualCodec::Video`; Features: Bounded memory demux/decode/encode, RGBA frames, rational timestamps, MP4/MOV/Matroska/AVI and standard spherical/stereo metadata through FFmpeg\n- Component / CMake target: `iiVisualCodec::USD`; Features: Native OpenUSD stages, USDA/USDC/USDZ, meshes, cameras, Preview Surface materials and textures, point clouds, transforms and time samples\n- Component / CMake target: `iiVisualCodec::Vision`; Features: Objects, boxes, keypoints, masks, tensors, model/preprocessor/detector interfaces, YOLO decoding, source coordinates, NMS and classification\n- Component / CMake target: `iiVisualCodec::OpenCV`; Features: Owned Mat interop, image operations, Canny/regions, ORB, optical flow, annotation and vision preprocessing\n- Component / CMake target: `iiVisualCodec::Geometry`; Features: Owned triangle meshes, normals, UVs, materials, textures, hierarchy/instances, affine transforms, units, winding and bounds; no 3D backend required\n- Component / CMake target: `iiVisualCodec::Asset3D`; Features: Memory-only Assimp static asset exchange: glTF/GLB, OBJ/MTL, STL, PLY, COLLADA and FBX; 3DS import\n- Component / CMake target: `iiVisualCodec::CAD`; Features: Open CASCADE exact shapes, primitives, extrusion, Boolean operations, metrics, tessellation, STEP/BREP memory exchange and explicit IGES file input\n- Component / CMake target: `iiVisualCodec::iiVisualCodec`; Features: All requested package components\n",
       "kind": "list",
+      "start_line": 22,
+      "end_line": 31,
+      "raw": "- Component / CMake target: `iiVisualCodec::Image`; Features: PNG, JPEG, BMP, GIF, TGA, composite PSD, WebP and TIFF decoding; PNG/JPEG/BMP/TGA/WebP/TIFF encoding; ICC conversion and thumbnails\n- Component / CMake target: `iiVisualCodec::Spatial`; Features: Packed stereo split/join, 360° equirectangular perspective viewports, camera intrinsics, poses and depth-to-world point clouds\n- Component / CMake target: `iiVisualCodec::Video`; Features: Bounded memory demux/decode/encode, RGBA frames, rational timestamps, MP4/MOV/Matroska/AVI and standard spherical/stereo metadata through FFmpeg\n- Component / CMake target: `iiVisualCodec::USD`; Features: Native OpenUSD stages, USDA/USDC/USDZ, meshes, cameras, Preview Surface materials and textures, point clouds, transforms and time samples\n- Component / CMake target: `iiVisualCodec::Vision`; Features: Objects, boxes, keypoints, masks, tensors, model/preprocessor/detector interfaces, YOLO decoding, source coordinates, NMS and classification\n- Component / CMake target: `iiVisualCodec::OpenCV`; Features: Owned Mat interop, image operations, Canny/regions, ORB, optical flow, annotation and vision preprocessing\n- Component / CMake target: `iiVisualCodec::Geometry`; Features: Owned triangle meshes, normals, UVs, materials, textures, hierarchy/instances, affine transforms, units, winding and bounds; no 3D backend required\n- Component / CMake target: `iiVisualCodec::Asset3D`; Features: Memory-only Assimp static asset exchange: glTF/GLB, OBJ/MTL, STL, PLY, COLLADA and FBX; 3DS import\n- Component / CMake target: `iiVisualCodec::CAD`; Features: Open CASCADE exact shapes, primitives, extrusion, Boolean operations, metrics, tessellation, STEP/BREP memory exchange and explicit IGES file input\n- Component / CMake target: `iiVisualCodec::iiVisualCodec`; Features: All requested package components\n",
       "items": [
         {
           "marker": "-",
@@ -142,15 +142,15 @@
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 30,
-      "end_line": 30,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "fenced_code",
-      "start_line": 31,
-      "end_line": 37,
+      "start_line": 33,
+      "end_line": 39,
       "raw": "```cmake\nfind_package(iiVisualCodec 0.4 CONFIG REQUIRED COMPONENTS Image Spatial Video USD Vision OpenCV Geometry Asset3D CAD)\ntarget_link_libraries(my_backend PRIVATE iiVisualCodec::iiVisualCodec)\n# Image-only consumers do not discover FFmpeg, OpenUSD or OpenCV:\n# find_package(iiVisualCodec 0.3 CONFIG REQUIRED COMPONENTS Image)\n# target_link_libraries(my_backend PRIVATE iiVisualCodec::Image)\n```\n",
       "language": "cmake",
       "code": "find_package(iiVisualCodec 0.4 CONFIG REQUIRED COMPONENTS Image Spatial Video USD Vision OpenCV Geometry Asset3D CAD)\ntarget_link_libraries(my_backend PRIVATE iiVisualCodec::iiVisualCodec)\n# Image-only consumers do not discover FFmpeg, OpenUSD or OpenCV:\n# find_package(iiVisualCodec 0.3 CONFIG REQUIRED COMPONENTS Image)\n# target_link_libraries(my_backend PRIVATE iiVisualCodec::Image)\n",
@@ -159,15 +159,15 @@
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 38,
-      "end_line": 38,
+      "start_line": 40,
+      "end_line": 40,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "fenced_code",
-      "start_line": 39,
-      "end_line": 50,
+      "start_line": 41,
+      "end_line": 52,
       "raw": "```cpp\n#include <iiVisualCodec/VisualCodec.h>\nnamespace visual = ii::visual;\nauto png = visual::image::encode_png({width, height,\n    visual::image::PixelFormat::rgb8, stride, rgb});\nvisual::video::FrameView frame{rgba_image.view(), 0, 1};\nauto movie = visual::video::encode(std::span(&frame, 1)); // lossless FFV1/Matroska\n\nauto scene = visual::usd::Document::create();\n// Author meshes/cameras/materials, then export to a new destination:\n// scene->write(\"scene.usdz\", visual::usd::Format::usdz);\n```\n",
       "language": "cpp",
       "code": "#include <iiVisualCodec/VisualCodec.h>\nnamespace visual = ii::visual;\nauto png = visual::image::encode_png({width, height,\n    visual::image::PixelFormat::rgb8, stride, rgb});\nvisual::video::FrameView frame{rgba_image.view(), 0, 1};\nauto movie = visual::video::encode(std::span(&frame, 1)); // lossless FFV1/Matroska\n\nauto scene = visual::usd::Document::create();\n// Author meshes/cameras/materials, then export to a new destination:\n// scene->write(\"scene.usdz\", visual::usd::Format::usdz);\n",
@@ -176,43 +176,43 @@
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 55,
+      "start_line": 54,
+      "end_line": 57,
       "raw": "Image and video codecs operate entirely on memory. File reads and atomic\npublication belong to the caller (normally iiFileProvider). USD also provides\nexplicit native file/resolver I/O because scene composition and USDZ packages\ncan reference local assets. `Document::write` rejects existing destinations.\n"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 57,
-      "end_line": 66,
+      "start_line": 59,
+      "end_line": 68,
       "raw": "The default dependency bootstrap pins a GPL/nonfree-disabled **shared LGPL\nFFmpeg 8.0.1**, **OpenH264 2.6.0**, **OpenUSD 26.11.1**, **oneTBB 2021.12.0** and\nApache-2.0 **OpenCV 4.14.0**, BSD **Assimp 6.0.5** and shared LGPL-2.1-with-exception\n**Open CASCADE 8.0.1**. It verifies source\nSHA-256 values and keeps sources, backend libraries and provenance under\n`resources/dependencies/`. Bootstrap intermediates use `build/`. Source\narchives and license notices must accompany any redistribution of FFmpeg; the\napplication's own code remains separate. The module rejects GPL/nonfree FFmpeg\nbuilds at runtime. Image dependencies are libpng >= 1.6, libjpeg, zlib,\nWebP >= 1 and TIFF >= 4.5; Linux ICC conversion also needs Little CMS 2.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 67,
-      "end_line": 67,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "fenced_code",
-      "start_line": 68,
-      "end_line": 78,
+      "start_line": 70,
+      "end_line": 80,
       "raw": "```sh\npython3 tools/bootstrap_dependencies.py --jobs 4\npython3 -B tools/prepare_python_bindings.py\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\ncmake --install build --prefix \"$HOME/.local/SDK/iiVisualCodec\"\n```\n",
       "language": "sh",
       "code": "python3 tools/bootstrap_dependencies.py --jobs 4\npython3 -B tools/prepare_python_bindings.py\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\ncmake --install build --prefix \"$HOME/.local/SDK/iiVisualCodec\"\n",
@@ -221,99 +221,99 @@
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 81,
+      "end_line": 81,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 80,
-      "end_line": 89,
+      "start_line": 82,
+      "end_line": 91,
       "raw": "For image/spatial-only builds, pass `-DIIVISUALCODEC_VIDEO=OFF\n-DIIVISUALCODEC_USD=OFF -DIIVISUALCODEC_OPENCV=OFF -DIIVISUALCODEC_3D=OFF\n-DIIVISUALCODEC_CAD=OFF`. Native Windows FFmpeg builds require an MSYS2 toolchain;\nthe C++ SDK also accepts externally built backends through CMake/pkg-config.\n`install-native.sh` uses the existing backend prefix and installs under\n`~/.local/SDK/iiVisualCodec` by default; `IISDK_NATIVE_PREFIX` changes that\ndestination. Set `IIVISUALCODEC_BOOTSTRAP=1` to explicitly rebuild the backends.\nThe backend prefix must accompany the installed SDK in the consuming kit.\nThe build layout and isolated test workspaces are described in\n[BuildLayout.md](docs/BuildLayout.md).\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 90,
-      "end_line": 90,
+      "start_line": 92,
+      "end_line": 92,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 91,
-      "end_line": 93,
+      "start_line": 93,
+      "end_line": 95,
       "raw": "The legacy `iiImageCodec` CMake package, target, include path and `ii::image`\nnamespace remain forwarding compatibility surfaces. New code uses\n`iiVisualCodec`, `<iiVisualCodec/...>` and `ii::visual::image`.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 94,
-      "end_line": 94,
+      "start_line": 96,
+      "end_line": 96,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 95,
-      "end_line": 102,
+      "start_line": 97,
+      "end_line": 104,
       "raw": "See [contracts](docs/Contracts.md), [video](docs/Video.md),\n[VR/AR processing](docs/Spatial.md), [OpenUSD](docs/USD.md),\n[Vision AI](docs/VisionAI.md), [OpenCV](docs/OpenCV.md),\n[geometry](docs/Geometry.md), [3D assets](docs/Asset3D.md), [CAD](docs/CAD.md),\n[dependency and package delivery](docs/Packaging.md),\n[0.4 verification](docs/GeometryVerification.md),\n[0.3 verification](docs/VisionVerification.md) and [0.2 verification](docs/Verification.md).\nRunnable usage is in `example/`.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 103,
-      "end_line": 103,
+      "start_line": 105,
+      "end_line": 105,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 104,
-      "end_line": 112,
+      "start_line": 106,
+      "end_line": 114,
       "raw": "`COMPONENTS Geometry` imports no Assimp, OCCT, OpenCV, FFmpeg or USD backend.\n`COMPONENTS Asset3D CAD` adds the independent native geometry backends. Asset\ndecoding uses a bounded virtual file bundle including sidecars; output bundles\nmust be published in full by the caller. CAD coordinates are millimetres;\n3D export normalizes units/up-axis to metres/+Y. `usd::from_geometry` creates a\nnew baked USD stage. Animation/skins, CAD product metadata and design history\nare outside the static interchange contract. See `example/geometry.cpp`.\nOCCT source and license/exception notices accompany staged shared libraries;\nfinal product distributions must maintain LGPL replacement and source conditions.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 113,
-      "end_line": 113,
+      "start_line": 115,
+      "end_line": 115,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 114,
-      "end_line": 117,
+      "start_line": 116,
+      "end_line": 119,
       "raw": "Portable Vision-only clients request `COMPONENTS Vision`. `InferenceModel`,\n`Preprocessor`, and `Detector` are independent interfaces for supported native\nmodel implementations. OpenCV provides owned image interop, preprocessing, ORB,\nand optical flow. Its former ONNX/DNN model loader has been removed.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 118,
-      "end_line": 118,
+      "start_line": 120,
+      "end_line": 120,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 119,
-      "end_line": 120,
+      "start_line": 121,
+      "end_line": 122,
       "raw": "`example/vision.cpp` performs an image-to-grayscale pipeline. No model file is\nloaded by this example. See [the runtime retirement contract](docs/RuntimeRetirement.md).\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 121,
-      "end_line": 121,
+      "start_line": 123,
+      "end_line": 123,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "heading",
-      "start_line": 122,
-      "end_line": 122,
+      "start_line": 124,
+      "end_line": 124,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
@@ -321,15 +321,15 @@
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 123,
-      "end_line": 123,
+      "start_line": 125,
+      "end_line": 125,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "list",
-      "start_line": 124,
-      "end_line": 127,
+      "start_line": 126,
+      "end_line": 129,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -357,29 +357,29 @@
     {
       "id": "b000036",
       "kind": "html",
-      "start_line": 128,
-      "end_line": 128,
+      "start_line": 130,
+      "end_line": 130,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     },
     {
       "id": "b000037",
       "kind": "blank",
-      "start_line": 129,
-      "end_line": 129,
+      "start_line": 131,
+      "end_line": 131,
       "raw": "\n"
     },
     {
       "id": "b000038",
       "kind": "html",
-      "start_line": 130,
-      "end_line": 130,
+      "start_line": 132,
+      "end_line": 132,
       "raw": "<!-- workspace-docs:readme:start -->\n"
     },
     {
       "id": "b000039",
       "kind": "heading",
-      "start_line": 131,
-      "end_line": 131,
+      "start_line": 133,
+      "end_line": 133,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
@@ -387,15 +387,15 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 132,
-      "end_line": 132,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "list",
-      "start_line": 133,
-      "end_line": 136,
+      "start_line": 135,
+      "end_line": 138,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -423,22 +423,22 @@
     {
       "id": "b000042",
       "kind": "html",
-      "start_line": 137,
-      "end_line": 137,
+      "start_line": 139,
+      "end_line": 139,
       "raw": "<!-- workspace-docs:readme:end -->\n"
     },
     {
       "id": "b000043",
       "kind": "blank",
-      "start_line": 138,
-      "end_line": 138,
+      "start_line": 140,
+      "end_line": 140,
       "raw": "\n"
     },
     {
       "id": "b000044",
       "kind": "heading",
-      "start_line": 139,
-      "end_line": 139,
+      "start_line": 141,
+      "end_line": 141,
       "raw": "## Visual operations\n",
       "level": 2,
       "title": "Visual operations"
@@ -446,15 +446,15 @@
     {
       "id": "b000045",
       "kind": "blank",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 142,
+      "end_line": 142,
       "raw": "\n"
     },
     {
       "id": "b000046",
       "kind": "paragraph",
-      "start_line": 141,
-      "end_line": 147,
+      "start_line": 143,
+      "end_line": 149,
       "raw": "The image export, media probe, segmentation interface, focus, tracking, reframing,\npanorama, alpha-height relief, and scene payload operations are described in the\n[operation guides](docs/README.md). Desktop builds also provide the `iivisualcodec`\nPython module. Prepare its pinned pybind11 dependency with `python3 -B\ntools/prepare_python_bindings.py` before configuring, or explicitly disable it with\n`-DIIVISUALCODEC_PYTHON=OFF`. The segmentation interfaces do not yet include built-in\nsubject or sky models.\n"
     }
   ],
@@ -473,7 +473,7 @@
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 122
+      "start_line": 124
     },
     {
       "block_id": "b000039",
@@ -481,7 +481,7 @@
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points-1",
-      "start_line": 131
+      "start_line": 133
     },
     {
       "block_id": "b000044",
@@ -489,43 +489,50 @@
       "level": 2,
       "title": "Visual operations",
       "anchor": "visual-operations",
-      "start_line": 139
+      "start_line": 141
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000009",
-        "line": 26,
+        "line": 28,
         "text": "- Component / CMake target: `iiVisualCodec::Geometry`; Features: Owned triangle meshes, normals, UVs, materials, textures, hierarchy/instances, affine transforms, units, winding and bounds; no 3D backend required",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000017",
-        "line": 63,
+        "line": 65,
         "text": "archives and license notices must accompany any redistribution of FFmpeg; the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 87,
+        "line": 89,
         "text": "The backend prefix must accompany the installed SDK in the consuming kit.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
-        "line": 107,
+        "line": 109,
         "text": "must be published in full by the caller. CAD coordinates are millimetres;",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
-        "line": 112,
+        "line": 114,
         "text": "final product distributions must maintain LGPL replacement and source conditions.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000046",
+        "line": 148,
+        "text": "`-DIIVISUALCODEC_PYTHON=OFF`. The segmentation interfaces do not yet include built-in",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -550,161 +557,161 @@
         "label": "BuildLayout.md",
         "target": "docs/BuildLayout.md",
         "kind": "relative",
-        "line": 89
+        "line": 91
       },
       {
         "block_id": "b000025",
         "label": "contracts",
         "target": "docs/Contracts.md",
         "kind": "relative",
-        "line": 95
+        "line": 97
       },
       {
         "block_id": "b000025",
         "label": "video",
         "target": "docs/Video.md",
         "kind": "relative",
-        "line": 95
+        "line": 97
       },
       {
         "block_id": "b000025",
         "label": "VR/AR processing",
         "target": "docs/Spatial.md",
         "kind": "relative",
-        "line": 96
+        "line": 98
       },
       {
         "block_id": "b000025",
         "label": "OpenUSD",
         "target": "docs/USD.md",
         "kind": "relative",
-        "line": 96
+        "line": 98
       },
       {
         "block_id": "b000025",
         "label": "Vision AI",
         "target": "docs/VisionAI.md",
         "kind": "relative",
-        "line": 97
+        "line": 99
       },
       {
         "block_id": "b000025",
         "label": "OpenCV",
         "target": "docs/OpenCV.md",
         "kind": "relative",
-        "line": 97
+        "line": 99
       },
       {
         "block_id": "b000025",
         "label": "geometry",
         "target": "docs/Geometry.md",
         "kind": "relative",
-        "line": 98
+        "line": 100
       },
       {
         "block_id": "b000025",
         "label": "3D assets",
         "target": "docs/Asset3D.md",
         "kind": "relative",
-        "line": 98
+        "line": 100
       },
       {
         "block_id": "b000025",
         "label": "CAD",
         "target": "docs/CAD.md",
         "kind": "relative",
-        "line": 98
+        "line": 100
       },
       {
         "block_id": "b000025",
         "label": "dependency and package delivery",
         "target": "docs/Packaging.md",
         "kind": "relative",
-        "line": 99
+        "line": 101
       },
       {
         "block_id": "b000025",
         "label": "0.4 verification",
         "target": "docs/GeometryVerification.md",
         "kind": "relative",
-        "line": 100
+        "line": 102
       },
       {
         "block_id": "b000025",
         "label": "0.3 verification",
         "target": "docs/VisionVerification.md",
         "kind": "relative",
-        "line": 101
+        "line": 103
       },
       {
         "block_id": "b000025",
         "label": "0.2 verification",
         "target": "docs/Verification.md",
         "kind": "relative",
-        "line": 101
+        "line": 103
       },
       {
         "block_id": "b000031",
         "label": "the runtime retirement contract",
         "target": "docs/RuntimeRetirement.md",
         "kind": "relative",
-        "line": 120
+        "line": 122
       },
       {
         "block_id": "b000035",
         "label": "AGENT.md",
         "target": "AGENT.md",
-        "kind": "relative",
-        "line": 125
-      },
-      {
-        "block_id": "b000035",
-        "label": "documentation index",
-        "target": "docs/README.md",
-        "kind": "relative",
-        "line": 126
-      },
-      {
-        "block_id": "b000035",
-        "label": "agent index",
-        "target": "docs/agent-index.json",
         "kind": "relative",
         "line": 127
       },
       {
+        "block_id": "b000035",
+        "label": "documentation index",
+        "target": "docs/README.md",
+        "kind": "relative",
+        "line": 128
+      },
+      {
+        "block_id": "b000035",
+        "label": "agent index",
+        "target": "docs/agent-index.json",
+        "kind": "relative",
+        "line": 129
+      },
+      {
         "block_id": "b000041",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 134
+        "line": 136
       },
       {
         "block_id": "b000041",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 135
+        "line": 137
       },
       {
         "block_id": "b000041",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 136
+        "line": 138
       },
       {
         "block_id": "b000046",
         "label": "operation guides",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 143
+        "line": 145
       }
     ],
     "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",
-    "version": "1.0.0-manual",
+    "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

@@ -9,6 +9,8 @@ portable geometry, Assimp exchange, Open CASCADE modeling and CAD-to-GLB/USD con
 Ordinary public headers use
 standard C++ values; `OpenCVBridge.h` is the explicit native `cv::Mat` boundary.
 
+Version 0.4.3 adds a video stream inventory so consumers can detect audio,
+subtitles, attachments and other streams before a frame-only conversion.
 Version 0.4.2 adds cooperative video decode cancellation, reports whether the decoder
 had to synthesize a missing timestamp, and declares the exact rate of uniformly timed
 encoded frames when the backend can represent it. It also reports decoded frame

@@ -194,6 +194,12 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def("execute",[](const v::geometry::VectorPathExtrusion& self,const v::geometry::VectorPath& path,v::geometry::ReliefOptions o){return take(self.execute(path,o));});
 
 #if IIVISUALCODEC_PYTHON_VIDEO
+    m.def("inspect_video_streams",[](py::bytes bytes){
+        auto data=read_bytes(bytes);const auto streams=take(v::video::inspect_streams(data));py::dict result;
+        result["video"]=streams.video;result["audio"]=streams.audio;result["subtitle"]=streams.subtitle;
+        result["attachment"]=streams.attachment;result["data"]=streams.data;result["other"]=streams.other;
+        return result;
+    });
     py::class_<v::video::MediaImportProbe>(m,"MediaImportProbe").def(py::init<>())
         .def("execute",[](const v::video::MediaImportProbe& self,py::bytes bytes){
             auto data=read_bytes(bytes);auto info=take(self.execute(data));py::dict result;

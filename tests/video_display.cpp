@@ -29,6 +29,20 @@ std::vector<std::uint8_t> fixture(const char *name)
 int main()
 {
     const auto plain = fixture("display-sar-2x.mp4");
+    const auto subtitled = fixture("display-subtitle.mkv");
+    const auto streams = video::inspect_streams(subtitled);
+    check(streams && streams->video == 1 && streams->audio == 1 && streams->subtitle == 1 &&
+          streams->attachment == 0 && streams->data == 0 && streams->other == 0,
+          "stream inventory identifies video, audio and subtitle without discarding them");
+    const auto plain_streams = video::inspect_streams(plain);
+    check(plain_streams && plain_streams->video == 1 && plain_streams->audio == 1 && plain_streams->subtitle == 0,
+          "stream inventory reports absent subtitle streams");
+    const auto subtitle_only=video::inspect_streams(fixture("display-subtitle-only.mkv"));
+    check(subtitle_only && subtitle_only->video==1 && subtitle_only->audio==0 && subtitle_only->subtitle==1,
+          "stream inventory identifies subtitles independently of audio");
+    video::Limits stream_limits;stream_limits.input_bytes=1;
+    check(!video::inspect_streams(subtitled,stream_limits) && !video::inspect_streams(std::vector<std::uint8_t>{1,2,3}),
+          "stream inventory rejects malformed or oversized input");
     const auto rotated = fixture("display-matrix-90.mp4");
     const auto tagged = fixture("display-tagged.mkv");
     const auto base = video::inspect_display(plain);

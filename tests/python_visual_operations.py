@@ -1,4 +1,5 @@
 import iivisualcodec as v
+from pathlib import Path
 
 cap = v.ImageExportFormatCapabilities().execute(v.Format.jpeg)
 assert cap.writable and cap.matte and not cap.preserves_alpha
@@ -45,6 +46,8 @@ restored = v.PanoramaProjectionConverter().execute(cube, v.PanoramaOptions(v.Pan
 assert restored.width == 4 and restored.rgba == panorama.rgba
 
 if hasattr(v, "MediaImportProbe"):
+    streams = v.inspect_video_streams((Path(__file__).resolve().parents[1] / "resources/video/display-subtitle.mkv").read_bytes())
+    assert streams == {"video": 1, "audio": 1, "subtitle": 1, "attachment": 0, "data": 0, "other": 0}
     import base64
     png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
     info = v.MediaImportProbe().execute(png)

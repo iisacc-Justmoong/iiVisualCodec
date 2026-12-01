@@ -173,6 +173,25 @@ BackendInfo backend_info(){return {av_version_info(),avcodec_license(),avcodec_c
 Result<Info> inspect(std::span<const std::uint8_t> bytes,Limits limits)try{
     auto input=open(bytes,limits);if(!input)return std::unexpected(input.error());int index=0;return information(**input,limits,index);
 }catch(const std::bad_alloc&){return detail::error(image::ErrorCode::limit_exceeded,"Video inspection allocation failed");}
+Result<StreamInventory> inspect_streams(std::span<const std::uint8_t> bytes,Limits limits)try{
+    auto input=open(bytes,limits);if(!input)return std::unexpected(input.error());
+    int index=0;auto info=information(**input,limits,index);if(!info)return std::unexpected(info.error());
+    StreamInventory result;
+    const auto* format=(*input)->format;
+    for(unsigned i=0;i<format->nb_streams;++i) {
+        const auto* parameters=format->streams[i]->codecpar;
+        if(!parameters){++result.other;continue;}
+        switch(parameters->codec_type) {
+        case AVMEDIA_TYPE_VIDEO:++result.video;break;
+        case AVMEDIA_TYPE_AUDIO:++result.audio;break;
+        case AVMEDIA_TYPE_SUBTITLE:++result.subtitle;break;
+        case AVMEDIA_TYPE_ATTACHMENT:++result.attachment;break;
+        case AVMEDIA_TYPE_DATA:++result.data;break;
+        default:++result.other;break;
+        }
+    }
+    return result;
+}catch(const std::bad_alloc&){return detail::error(image::ErrorCode::limit_exceeded,"Video stream inspection allocation failed");}
 Result<DisplayInfo> inspect_display(std::span<const std::uint8_t> bytes,Limits limits)try{
     auto input=open(bytes,limits);if(!input)return std::unexpected(input.error());
     int index=0;auto info=information(**input,limits,index);if(!info)return std::unexpected(info.error());
