@@ -21,6 +21,17 @@ macOS 소비자에서 CMake가 비시스템 PNG 프레임워크를 선택하면 
 
 ## 재현 가능한 백엔드 빌드
 
+비디오 백엔드의 FFmpeg 설정은 자동 의존성 탐지를 끄므로 PNG 인코더와 디코더에
+필요한 zlib를 명시적으로 활성화한다. zlib 헤더와 라이브러리를 빌드 환경에서 찾을
+수 없으면 FFmpeg 설정이 실패한다. 이 옵션은 새로 빌드하는 백엔드에 적용되며 기존
+설치 라이브러리를 변경하지 않는다.
+
+2026-12-03에 호스트의 MinGW GCC로 FFmpeg 8.0.1을 Windows x86-64 대상으로
+구성해 zlib와 PNG 인코더·디코더, OpenH264 인코더가 켜지는 것을 확인했다. 이 검사는
+NASM이 없는 호스트에서 x86 어셈블리를 비활성화한 설정 검사이며 FFmpeg 라이브러리의
+빌드나 Windows 게스트 실행은 아니다. `bootstrap_dependencies.py`의 Windows 직접
+빌드는 여전히 지원하지 않는다. SDK 자체는 iiSDKBuilder 빌드와 CTest 28개가 통과했다.
+
 중단된 CMake 백엔드는 `--resume --only cad --jobs 8`처럼 기존 설정을 재사용할 수 있다. 소스·설치 prefix·캐시에 남은 빌드 옵션의 일치를 검사하고 캐시 SHA-256 및 선언된 설정 인자를 provenance에 기록한다. 상류가 제거한 미사용 스위치는 비교에서 제외하므로 새로운 기능 구성을 바꾸려면 `--resume` 없이 다시 구성한다. 이 옵션은 이미 구성된 소스 빌드에만 사용한다.
 
 `tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.

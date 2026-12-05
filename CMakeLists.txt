@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiVisualCodec VERSION 0.4.3 LANGUAGES C CXX)
+project(iiVisualCodec VERSION 0.4.4 LANGUAGES C CXX)
 include(./cmake/ModuleImports.cmake)
 include(cmake/InstallPrefix.cmake)
 visual_set_install_prefix()
@@ -208,6 +208,12 @@ if(BUILD_TESTING)
         visual_resource_test(iiVisualCodec.jpeg_package_abi "${Python3_EXECUTABLE}" -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/jpeg_package_abi.py" "${CMAKE_COMMAND}"
             "${CMAKE_CURRENT_BINARY_DIR}/iiVisualCodecConfig.cmake" "${IIVISUALCODEC_JPEG_ABI}" "@WORK@")
+        # This executable contains an independent stb implementation and must
+        # link and run alongside the codec's private static implementation.
+        add_executable(iiVisualCodec_stb_link_isolation tests/stb_link_isolation.cpp)
+        target_include_directories(iiVisualCodec_stb_link_isolation PRIVATE third_party/stb)
+        target_link_libraries(iiVisualCodec_stb_link_isolation PRIVATE iiVisualCodec::Image)
+        add_test(NAME iiVisualCodec.stb_link_isolation COMMAND iiVisualCodec_stb_link_isolation)
     endif()
     add_test(NAME iiVisualCodec.resource_runner COMMAND "${CMAKE_COMMAND}" -E env
         "PYTHONPATH=${IIVISUALCODEC_TEST_PROVIDER_PYTHON_DIR}" "${Python3_EXECUTABLE}" -B

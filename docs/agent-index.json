@@ -133,7 +133,7 @@
       "document_id": "urn:iisacc:document:eedfe59e6bbc41f7bda4f3c0e66c4a8158b60745e67b482c4cabdae880584425",
       "source": "docs/README.md",
       "agent_json": "docs/README.agent.json",
-      "source_sha256": "2a0889d4106cf4d97b9450148cbffc53af9cf3e431a2f35b90a533d79ce390e0",
+      "source_sha256": "f291912ca4a95897957a19fbed46c0282ad3a4da9d72c32daba363c9c5174968",
       "role": "overview"
     },
     {
@@ -226,6 +226,13 @@
       "agent_json": "docs/Entrypoints/README.agent.json",
       "source_sha256": "ace458ba3b4944544c14fa8442ee4a405c150db45ecc23f2ce7b1629da1a116d",
       "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:6f91c408562f9ca12cd7e287fe862c58138c494491f2aa71718d035e5f96683a",
+      "source": "docs/StaticLinkIsolation.md",
+      "agent_json": "docs/StaticLinkIsolation.agent.json",
+      "source_sha256": "e0fd7bb407735b6d9562e38152c4e612d722e1a03ce4db32243e2dae078043d0",
+      "role": "reference"
     }
   ],
   "layout": {

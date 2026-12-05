@@ -36,3 +36,5 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
 - Document: [`example/README.md`](../example/README.md); Agent JSON: [JSON](Mirrors/Example/README.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+정적 이미지 코덱의 충돌 방지 계약은 [정적 링크 격리](StaticLinkIsolation.md)와 [구조화 문서](StaticLinkIsolation.agent.json)를 따른다.

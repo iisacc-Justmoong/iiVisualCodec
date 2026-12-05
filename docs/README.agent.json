@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/README.md",
-    "sha256": "2a0889d4106cf4d97b9450148cbffc53af9cf3e431a2f35b90a533d79ce390e0",
-    "bytes": 3273,
-    "line_count": 38,
+    "sha256": "f291912ca4a95897957a19fbed46c0282ad3a4da9d72c32daba363c9c5174968",
+    "bytes": 3440,
+    "line_count": 40,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -240,6 +240,20 @@
       "start_line": 38,
       "end_line": 38,
       "raw": "<!-- workspace-docs:document-map:end -->\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "정적 이미지 코덱의 충돌 방지 계약은 [정적 링크 격리](StaticLinkIsolation.md)와 [구조화 문서](StaticLinkIsolation.agent.json)를 따른다.\n"
     }
   ],
   "outline": [

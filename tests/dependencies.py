@@ -13,6 +13,20 @@ bootstrap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bootstrap)
 
 class ArchiveTests(unittest.TestCase):
+    def test_requested_png_video_codecs_enable_zlib_without_autodetection(self):
+        """The declared PNG codecs must retain their explicit zlib dependency."""
+        for system in ("Linux", "Darwin"):
+            with self.subTest(system=system):
+                flags = bootstrap.ffmpeg_configure_flags(Path("/source/configure"), Path("/prefix"), system)
+                self.assertIn("--disable-autodetect", flags)
+                self.assertIn("--enable-zlib", flags)
+                for category in ("decoder", "encoder"):
+                    option = next(value for value in flags if value.startswith(f"--enable-{category}="))
+                    self.assertIn("png", option.split("=", 1)[1].split(","))
+                self.assertNotIn("--enable-gpl", flags)
+                self.assertNotIn("--enable-nonfree", flags)
+                self.assertNotIn("--enable-version3", flags)
+
     def test_resume_requires_matching_source_prefix_and_options(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "CMakeCache.txt"
