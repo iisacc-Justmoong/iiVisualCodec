@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "ace458ba3b4944544c14fa8442ee4a405c150db45ecc23f2ce7b1629da1a116d",
-    "bytes": 9414,
-    "line_count": 149,
+    "sha256": "a27c6cec50f0f7d55468f9ff45bcf9b884794c19dc1ab53e56cc2cc6092f7d7c",
+    "bytes": 9803,
+    "line_count": 151,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -456,6 +456,20 @@
       "start_line": 143,
       "end_line": 149,
       "raw": "The image export, media probe, segmentation interface, focus, tracking, reframing,\npanorama, alpha-height relief, and scene payload operations are described in the\n[operation guides](docs/README.md). Desktop builds also provide the `iivisualcodec`\nPython module. Prepare its pinned pybind11 dependency with `python3 -B\ntools/prepare_python_bindings.py` before configuring, or explicitly disable it with\n`-DIIVISUALCODEC_PYTHON=OFF`. The segmentation interfaces do not yet include built-in\nsubject or sky models.\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "blank",
+      "start_line": 150,
+      "end_line": 150,
+      "raw": "\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "paragraph",
+      "start_line": 151,
+      "end_line": 151,
+      "raw": "The optional `iiVisualCodec::NeuralSegmentation` component provides explicit local CPU subject and sky masks through C++ and Python; callers supply trusted models. Enable `IIVISUALCODEC_NCNN` and see `docs/VisionSemanticSegmentation.md` for the model, resource, and memory contracts. Use iiSDKBuilder as the standard build entry point; iiSDKCore Contracts is the common build foundation.\n"
     }
   ],
   "outline": [

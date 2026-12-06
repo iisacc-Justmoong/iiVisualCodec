@@ -38,3 +38,5 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 <!-- workspace-docs:document-map:end -->
 
 정적 이미지 코덱의 충돌 방지 계약은 [정적 링크 격리](StaticLinkIsolation.md)와 [구조화 문서](StaticLinkIsolation.agent.json)를 따른다.
+
+개별 객체 마스크 추론 계약: [계약](VisionInstanceSegmentation.md), [에이전트 JSON](VisionInstanceSegmentation.agent.json).

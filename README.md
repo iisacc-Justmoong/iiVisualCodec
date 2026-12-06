@@ -147,3 +147,5 @@ Python module. Prepare its pinned pybind11 dependency with `python3 -B
 tools/prepare_python_bindings.py` before configuring, or explicitly disable it with
 `-DIIVISUALCODEC_PYTHON=OFF`. The segmentation interfaces do not yet include built-in
 subject or sky models.
+
+The optional `iiVisualCodec::NeuralSegmentation` component provides explicit local CPU subject and sky masks through C++ and Python; callers supply trusted models. Enable `IIVISUALCODEC_NCNN` and see `docs/VisionSemanticSegmentation.md` for the model, resource, and memory contracts. Use iiSDKBuilder as the standard build entry point; iiSDKCore Contracts is the common build foundation.

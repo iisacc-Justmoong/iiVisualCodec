@@ -8,6 +8,9 @@
 #include <iiVisualCodec/UsdCodec.h>
 #include <iiVisualCodec/Vision.h>
 #include <iiVisualCodec/VisionOperations.h>
+#include <iiVisualCodec/YolactInstance.h>
+#include <iiVisualCodec/YolactNcnn.h>
+#include <iiVisualCodec/NeuralSegmentation.h>
 #include <iiVisualCodec/OpenCV.h>
 #include <iiVisualCodec/Geometry.h>
 #include <iiVisualCodec/ReliefExtrusion.h>

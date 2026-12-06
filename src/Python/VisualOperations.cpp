@@ -1,9 +1,15 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#if IIVISUALCODEC_PYTHON_NCNN
+#include <pybind11/stl/filesystem.h>
+#include <iiVisualCodec/NeuralSegmentation.h>
+#include <iiVisualCodec/YolactNcnn.h>
+#endif
 #include "Pixel_p.h"
 #include <algorithm>
 #include <iiVisualCodec/ExportOperations.h>
 #include <iiVisualCodec/VisionOperations.h>
+#include <iiVisualCodec/YolactInstance.h>
 #include <iiVisualCodec/PanoramaProjectionConverter.h>
 #include <iiVisualCodec/ReliefExtrusion.h>
 #if IIVISUALCODEC_PYTHON_VIDEO
@@ -17,12 +23,49 @@ namespace py = pybind11;
 namespace v = ii::visual;
 namespace {
 
+// Python owns its tensor vectors. The synchronous decoder borrows them only
+// while the Python lock is held and returns independently owned masks.
+struct PythonYolactTensors final {
+    std::uint32_t priors = 0, classes = 0, prototype_width = 0, prototype_height = 0, prototype_channels = 0;
+    std::vector<float> locations, coefficients, probabilities, prototypes;
+};
+
 // Convert native failures at the language boundary without hiding the native
 // diagnostic. The native result owns all data returned by these adapters.
 template<class T> T take(v::image::Result<T> result) {
     if (!result) throw py::value_error(result.error().message);
     return std::move(*result);
 }
+#if IIVISUALCODEC_PYTHON_NCNN
+// Copy only bounded pixel data before releasing Python's lock. The Python
+// caller may mutate its Image concurrently, while native inference observes
+// an independent immutable snapshot and owns its returned mask.
+template<class Backend>
+v::vision::Mask python_segmentation(const Backend& backend, const v::image::Image& image,
+                                   std::size_t model_bytes, std::size_t tensor_bytes,
+                                   std::size_t pixel_bytes, std::uint32_t dimension) {
+    v::vision::Limits limits;
+    limits.model_bytes = model_bytes; limits.tensor_bytes = tensor_bytes;
+    limits.image.pixel_bytes = pixel_bytes; limits.image.dimension = dimension;
+    if (image.rgba.size() > pixel_bytes) throw py::value_error("The source image exceeds the supplied pixel limit");
+    v::image::Image snapshot{image.width, image.height, image.rgba, {}};
+    auto result = [&] { py::gil_scoped_release release; return backend.execute(snapshot.view(), limits); }();
+    return take(std::move(result));
+}
+// The immutable backend descriptor and a bounded owned image snapshot remain
+// alive while the Python lock is released. Returned objects own their masks.
+std::vector<v::vision::Object> python_instance_segmentation(const v::vision::YolactInstanceNcnn& backend,
+        const v::image::Image& image, std::size_t model_bytes, std::size_t tensor_bytes,
+        std::size_t pixel_bytes, std::uint32_t dimension) {
+    v::vision::Limits limits;
+    limits.model_bytes = model_bytes; limits.tensor_bytes = tensor_bytes;
+    limits.image.pixel_bytes = pixel_bytes; limits.image.dimension = dimension;
+    if (image.rgba.size() > pixel_bytes) throw py::value_error("The source image exceeds the supplied pixel limit");
+    v::image::Image snapshot{image.width, image.height, image.rgba, {}};
+    auto result = [&] { py::gil_scoped_release release; return backend.execute(snapshot.view(), limits); }();
+    return take(std::move(result));
+}
+#endif
 std::vector<std::uint8_t> read_bytes(const py::bytes& value) {
     const auto bytes=static_cast<std::string>(value);
     return {bytes.begin(),bytes.end()};
@@ -126,6 +169,38 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def_readonly("track_id",&v::vision::InstanceMask::track_id).def_readonly("mask",&v::vision::InstanceMask::mask);
     py::class_<v::vision::InstanceMaskExtractor>(m,"InstanceMaskExtractor").def(py::init<>())
         .def("execute",[](const v::vision::InstanceMaskExtractor& self,const std::vector<v::vision::Object>& objects,std::uint32_t w,std::uint32_t h){return take(self.execute(objects,w,h));});
+    py::class_<PythonYolactTensors>(m,"YolactTensorData").def(py::init<>())
+        .def_readwrite("priors",&PythonYolactTensors::priors).def_readwrite("classes",&PythonYolactTensors::classes)
+        .def_readwrite("prototype_width",&PythonYolactTensors::prototype_width)
+        .def_readwrite("prototype_height",&PythonYolactTensors::prototype_height)
+        .def_readwrite("prototype_channels",&PythonYolactTensors::prototype_channels)
+        .def_readwrite("locations",&PythonYolactTensors::locations).def_readwrite("coefficients",&PythonYolactTensors::coefficients)
+        .def_readwrite("probabilities",&PythonYolactTensors::probabilities).def_readwrite("prototypes",&PythonYolactTensors::prototypes);
+    py::class_<v::vision::YolactAnchorLevel>(m,"YolactAnchorLevel")
+        .def(py::init([](std::uint32_t columns,std::uint32_t rows,float scale){return v::vision::YolactAnchorLevel{columns,rows,scale};}))
+        .def_readwrite("columns",&v::vision::YolactAnchorLevel::columns).def_readwrite("rows",&v::vision::YolactAnchorLevel::rows)
+        .def_readwrite("scale",&v::vision::YolactAnchorLevel::scale);
+    py::class_<v::vision::YolactDecodeOptions>(m,"YolactDecodeOptions").def(py::init<>())
+        .def_readwrite("input_width",&v::vision::YolactDecodeOptions::input_width).def_readwrite("input_height",&v::vision::YolactDecodeOptions::input_height)
+        .def_readwrite("levels",&v::vision::YolactDecodeOptions::levels).def_readwrite("aspect_ratios",&v::vision::YolactDecodeOptions::aspect_ratios)
+        .def_readwrite("center_variance",&v::vision::YolactDecodeOptions::center_variance).def_readwrite("size_variance",&v::vision::YolactDecodeOptions::size_variance)
+        .def_readwrite("score_threshold",&v::vision::YolactDecodeOptions::score_threshold).def_readwrite("iou_threshold",&v::vision::YolactDecodeOptions::iou_threshold)
+        .def_readwrite("mask_threshold",&v::vision::YolactDecodeOptions::mask_threshold).def_readwrite("max_objects",&v::vision::YolactDecodeOptions::max_objects)
+        .def_readwrite("maximum_comparisons",&v::vision::YolactDecodeOptions::maximum_comparisons)
+        .def_readwrite("maximum_mask_work",&v::vision::YolactDecodeOptions::maximum_mask_work)
+        .def_readwrite("square_anchors",&v::vision::YolactDecodeOptions::square_anchors);
+    py::class_<v::vision::YolactInstanceDecoder>(m,"YolactInstanceDecoder").def(py::init<>())
+        .def("execute",[](const v::vision::YolactInstanceDecoder& self,const v::image::Image& image,
+                           const PythonYolactTensors& data,const v::vision::YolactDecodeOptions& options,
+                           std::size_t tensor_bytes,std::size_t pixel_bytes,std::uint32_t dimension) {
+            v::vision::Limits limits; limits.tensor_bytes=tensor_bytes; limits.image.pixel_bytes=pixel_bytes; limits.image.dimension=dimension;
+            const v::vision::YolactTensorView view{data.priors,data.classes,data.prototype_width,data.prototype_height,
+                data.prototype_channels,data.locations,data.coefficients,data.probabilities,data.prototypes};
+            return take(self.execute(image.view(),view,options,limits));
+        },py::arg("image"),py::arg("tensors"),py::arg("options"),
+          py::arg("tensor_bytes")=v::vision::Limits{}.tensor_bytes,
+          py::arg("pixel_bytes")=v::vision::Limits{}.image.pixel_bytes,
+          py::arg("dimension")=v::vision::Limits{}.image.dimension);
     py::class_<v::vision::AssociatedObjects>(m,"AssociatedObjects").def_readonly("objects",&v::vision::AssociatedObjects::objects)
         .def_readonly("next_id",&v::vision::AssociatedObjects::next_id);
     py::class_<v::vision::TemporalObjectAssociator>(m,"TemporalObjectAssociator").def(py::init<>())
@@ -152,6 +227,65 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def("execute",[](const v::vision::SubjectSegmentationBackend& self,const v::image::Image& image){return take(self.execute(image.view()));});
     py::class_<v::vision::SkySegmentationBackend,PythonSkyBackend>(m,"SkySegmentationBackend").def(py::init<>())
         .def("execute",[](const v::vision::SkySegmentationBackend& self,const v::image::Image& image){return take(self.execute(image.view()));});
+#if IIVISUALCODEC_PYTHON_NCNN
+    py::class_<v::vision::YolactNcnnModel>(m,"YolactNcnnModel").def(py::init<>())
+        .def_readwrite("parameters",&v::vision::YolactNcnnModel::parameters)
+        .def_readwrite("weights",&v::vision::YolactNcnnModel::weights)
+        .def_readwrite("input_blob",&v::vision::YolactNcnnModel::input_blob)
+        .def_readwrite("prototype_blob",&v::vision::YolactNcnnModel::prototype_blob)
+        .def_readwrite("location_blob",&v::vision::YolactNcnnModel::location_blob)
+        .def_readwrite("coefficients_blob",&v::vision::YolactNcnnModel::coefficients_blob)
+        .def_readwrite("probabilities_blob",&v::vision::YolactNcnnModel::probabilities_blob)
+        .def_readwrite("decoder",&v::vision::YolactNcnnModel::decoder)
+        .def_readwrite("mean",&v::vision::YolactNcnnModel::mean)
+        .def_readwrite("standard_deviation",&v::vision::YolactNcnnModel::standard_deviation)
+        .def_readwrite("transparent_background",&v::vision::YolactNcnnModel::transparent_background)
+        .def_readwrite("threads",&v::vision::YolactNcnnModel::threads);
+    py::class_<v::vision::YolactInstanceNcnn>(m,"YolactInstanceNcnn")
+        .def(py::init<v::vision::YolactNcnnModel>())
+        .def("execute",&python_instance_segmentation,py::arg("image"),
+            py::arg("model_bytes")=v::vision::Limits{}.model_bytes,
+            py::arg("tensor_bytes")=v::vision::Limits{}.tensor_bytes,
+            py::arg("pixel_bytes")=v::vision::Limits{}.image.pixel_bytes,
+            py::arg("dimension")=v::vision::Limits{}.image.dimension);
+    py::enum_<v::vision::NcnnInputScaling>(m,"NcnnInputScaling")
+        .value("byte_range",v::vision::NcnnInputScaling::byte_range)
+        .value("maximum_channel",v::vision::NcnnInputScaling::maximum_channel);
+    py::enum_<v::vision::NcnnOutputScaling>(m,"NcnnOutputScaling")
+        .value("unit_interval",v::vision::NcnnOutputScaling::unit_interval)
+        .value("observed_range",v::vision::NcnnOutputScaling::observed_range);
+    py::class_<v::vision::NcnnMaskModel>(m,"NcnnMaskModel").def(py::init<>())
+        .def_readwrite("parameters",&v::vision::NcnnMaskModel::parameters)
+        .def_readwrite("weights",&v::vision::NcnnMaskModel::weights)
+        .def_readwrite("input_blob",&v::vision::NcnnMaskModel::input_blob)
+        .def_readwrite("output_blob",&v::vision::NcnnMaskModel::output_blob)
+        .def_readwrite("input_width",&v::vision::NcnnMaskModel::input_width)
+        .def_readwrite("input_height",&v::vision::NcnnMaskModel::input_height)
+        .def_readwrite("mean",&v::vision::NcnnMaskModel::mean)
+        .def_readwrite("standard_deviation",&v::vision::NcnnMaskModel::standard_deviation)
+        .def_readwrite("input_scaling",&v::vision::NcnnMaskModel::input_scaling)
+        .def_readwrite("output_scaling",&v::vision::NcnnMaskModel::output_scaling)
+        .def_readwrite("threads",&v::vision::NcnnMaskModel::threads)
+        .def_readwrite("transparent_background",&v::vision::NcnnMaskModel::transparent_background);
+    const auto bind_limits = [](auto& type, auto operation) {
+        type.def("execute",operation,py::arg("image"),py::arg("model_bytes")=v::vision::Limits{}.model_bytes,
+            py::arg("tensor_bytes")=v::vision::Limits{}.tensor_bytes,
+            py::arg("pixel_bytes")=v::vision::Limits{}.image.pixel_bytes,
+            py::arg("dimension")=v::vision::Limits{}.image.dimension);
+    };
+    py::class_<v::vision::SubjectSegmentationNcnn,v::vision::SubjectSegmentationBackend> subject(m,"SubjectSegmentationNcnn");
+    subject.def(py::init<v::vision::NcnnMaskModel>());
+    bind_limits(subject,[](const v::vision::SubjectSegmentationNcnn& self,const v::image::Image& image,
+                           std::size_t model_bytes,std::size_t tensor_bytes,std::size_t pixel_bytes,std::uint32_t dimension) {
+        return python_segmentation(self,image,model_bytes,tensor_bytes,pixel_bytes,dimension);
+    });
+    py::class_<v::vision::SkySegmentationNcnn,v::vision::SkySegmentationBackend> sky(m,"SkySegmentationNcnn");
+    sky.def(py::init<v::vision::NcnnMaskModel>());
+    bind_limits(sky,[](const v::vision::SkySegmentationNcnn& self,const v::image::Image& image,
+                       std::size_t model_bytes,std::size_t tensor_bytes,std::size_t pixel_bytes,std::uint32_t dimension) {
+        return python_segmentation(self,image,model_bytes,tensor_bytes,pixel_bytes,dimension);
+    });
+#endif
 
     py::enum_<v::spatial::PanoramaTarget>(m,"PanoramaTarget").value("cubemap",v::spatial::PanoramaTarget::cubemap)
         .value("equirectangular",v::spatial::PanoramaTarget::equirectangular).value("rectilinear",v::spatial::PanoramaTarget::rectilinear);

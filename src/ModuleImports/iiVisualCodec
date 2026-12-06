@@ -27,6 +27,11 @@
 #include <iiVisualCodec/OpenCVBridge.h>
 #endif
 
+#if defined(IISDK_IMPORT_IIVISUALCODEC_NEURAL_SEGMENTATION)
+#include <iiVisualCodec/NeuralSegmentation.h>
+#include <iiVisualCodec/YolactNcnn.h>
+#endif
+
 #if defined(IISDK_IMPORT_IIVISUALCODEC_SPATIAL)
 #include <iiVisualCodec/Spatial.h>
 #include <iiVisualCodec/PanoramaProjectionConverter.h>
@@ -45,4 +50,5 @@
 #if defined(IISDK_IMPORT_IIVISUALCODEC_VISION)
 #include <iiVisualCodec/Vision.h>
 #include <iiVisualCodec/VisionOperations.h>
+#include <iiVisualCodec/YolactInstance.h>
 #endif

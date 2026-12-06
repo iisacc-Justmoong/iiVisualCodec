@@ -8,6 +8,7 @@ function(_iisdk_iivisualcodec_module_imports)
         "iiVisualCodecUSD|IISDK_IMPORT_IIVISUALCODEC_USD"
         "iiVisualCodecSpatial|IISDK_IMPORT_IIVISUALCODEC_SPATIAL"
         "iiVisualCodecVision|IISDK_IMPORT_IIVISUALCODEC_VISION"
+        "iiVisualCodecNeuralSegmentation|IISDK_IMPORT_IIVISUALCODEC_NEURAL_SEGMENTATION"
         "iiVisualCodecOpenCV|IISDK_IMPORT_IIVISUALCODEC_OPENCV"
         "iiVisualCodecGeometry|IISDK_IMPORT_IIVISUALCODEC_GEOMETRY"
         "iiVisualCodecAsset3D|IISDK_IMPORT_IIVISUALCODEC_ASSET3D"

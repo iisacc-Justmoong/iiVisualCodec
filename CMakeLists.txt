@@ -17,6 +17,7 @@ endif()
 option(IIVISUALCODEC_VIDEO "Build the FFmpeg video backend" ON)
 option(IIVISUALCODEC_USD "Build the OpenUSD scene backend" ON)
 option(IIVISUALCODEC_OPENCV "Build OpenCV image processing and feature tracking" ON)
+option(IIVISUALCODEC_NCNN "Build explicit local neural segmentation backends" OFF)
 option(IIVISUALCODEC_3D "Build Assimp static 3D asset exchange" ON)
 option(IIVISUALCODEC_CAD "Build Open CASCADE exact CAD exchange/modeling" ON)
 option(IIVISUALCODEC_SANITIZE "Instrument iiVisualCodec contracts with ASan/UBSan" OFF)
@@ -25,6 +26,9 @@ if(EMSCRIPTEN OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set(_visual_python_default OFF)
 endif()
 option(IIVISUALCODEC_PYTHON "Build the desktop Python visual operations API" ${_visual_python_default})
+# Every iiSDK component builds against the common contracts. Existing public
+# codec types stay independent of that private build-time foundation.
+find_package(iiSDKCore CONFIG REQUIRED COMPONENTS Contracts)
 find_package(PNG 1.6 REQUIRED)
 find_package(JPEG REQUIRED)
 set(IIVISUALCODEC_JPEG_ABI "${JPEG_VERSION}")
@@ -45,6 +49,9 @@ set(_visual_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/src/USD/UsdCodec.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/Vision.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/VisionOperations.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/YolactInstance.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/YolactNcnn.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/NeuralSegmentation.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/OpenCV.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/OpenCVBridge.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/Geometry.h"
@@ -65,6 +72,7 @@ function(visual_library target component)
     add_library(${target} ${ARGN})
     add_library(iiVisualCodec::${component} ALIAS ${target})
     target_compile_features(${target} PUBLIC cxx_std_23)
+    target_link_libraries(${target} PRIVATE $<BUILD_INTERFACE:iiSDKCore::Contracts>)
     target_include_directories(${target} PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -113,11 +121,17 @@ target_link_libraries(iiVisualCodecImage PRIVATE PNG::PNG JPEG::JPEG TIFF::TIFF 
 target_include_directories(iiVisualCodecImage PRIVATE third_party/stb)
 visual_library(iiVisualCodecSpatial Spatial src/Spatial/Spatial.cpp src/Spatial/PanoramaProjectionConverter.cpp)
 target_link_libraries(iiVisualCodecSpatial PUBLIC iiVisualCodec::Image)
-visual_library(iiVisualCodecVision Vision src/Vision/Vision.cpp src/Vision/VisionOperations.cpp)
+visual_library(iiVisualCodecVision Vision src/Vision/Vision.cpp src/Vision/VisionOperations.cpp src/Vision/YolactInstance.cpp)
 target_link_libraries(iiVisualCodecVision PUBLIC iiVisualCodec::Image)
 visual_library(iiVisualCodecGeometry Geometry src/Geometry/Geometry.cpp src/Geometry/ReliefExtrusion.cpp)
 target_link_libraries(iiVisualCodecGeometry PUBLIC iiVisualCodec::Image)
 set(IIVISUALCODEC_COMPONENTS Image Spatial Vision Geometry)
+if(IIVISUALCODEC_NCNN)
+    find_package(ncnn CONFIG REQUIRED)
+    visual_library(iiVisualCodecNeuralSegmentation NeuralSegmentation src/Vision/NeuralSegmentation.cpp src/Vision/YolactNcnn.cpp)
+    target_link_libraries(iiVisualCodecNeuralSegmentation PUBLIC iiVisualCodec::Vision PRIVATE ncnn)
+    list(APPEND IIVISUALCODEC_COMPONENTS NeuralSegmentation)
+endif()
 if(IIVISUALCODEC_3D)
     find_package(assimp 6 CONFIG REQUIRED)
     visual_library(iiVisualCodecAsset3D Asset3D src/Asset3D/Asset3D.cpp src/Asset3D/SceneAssetPayload.cpp)
@@ -165,7 +179,11 @@ if(IIVISUALCODEC_PYTHON)
     target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::Image iiVisualCodec::Spatial iiVisualCodec::Vision iiVisualCodec::Geometry)
     target_compile_definitions(iivisualcodec PRIVATE
         IIVISUALCODEC_PYTHON_VIDEO=$<BOOL:${IIVISUALCODEC_VIDEO}>
-        IIVISUALCODEC_PYTHON_ASSET3D=$<BOOL:${IIVISUALCODEC_3D}>)
+        IIVISUALCODEC_PYTHON_ASSET3D=$<BOOL:${IIVISUALCODEC_3D}>
+        IIVISUALCODEC_PYTHON_NCNN=$<BOOL:${IIVISUALCODEC_NCNN}>)
+    if(IIVISUALCODEC_NCNN)
+        target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::NeuralSegmentation)
+    endif()
     if(IIVISUALCODEC_VIDEO)
         target_link_libraries(iivisualcodec PRIVATE iiVisualCodec::Video)
     endif()
@@ -189,6 +207,43 @@ add_library(iiImageCodec INTERFACE)
 add_library(iiImageCodec::iiImageCodec ALIAS iiImageCodec)
 target_link_libraries(iiImageCodec INTERFACE iiVisualCodec::Image)
 if(BUILD_TESTING)
+    add_executable(iiVisualCodec_yolact_instance tests/YolactInstance.cpp)
+    target_link_libraries(iiVisualCodec_yolact_instance PRIVATE iiVisualCodec::Vision)
+    add_test(NAME iiVisualCodec.yolact_instance COMMAND iiVisualCodec_yolact_instance)
+    if(IIVISUALCODEC_NCNN)
+        # C++ inference tests are independent of optional Python bindings.
+        add_executable(iiVisualCodec_yolact_ncnn tests/YolactNcnn.cpp)
+        target_link_libraries(iiVisualCodec_yolact_ncnn PRIVATE iiVisualCodec::NeuralSegmentation)
+        set(IIVISUALCODEC_INSTANCE_TEST_GRAPH "" CACHE FILEPATH "Explicit local YOLACT test graph")
+        set(IIVISUALCODEC_INSTANCE_TEST_WEIGHTS "" CACHE FILEPATH "Explicit local YOLACT test weights")
+        set(IIVISUALCODEC_INSTANCE_TEST_PHOTO "" CACHE FILEPATH "Explicit 384x288 RGB instance test photo")
+        set(IIVISUALCODEC_INSTANCE_TEST_LAYOUT "" CACHE STRING "Optional explicit test graph layout")
+        if(IIVISUALCODEC_INSTANCE_TEST_GRAPH AND IIVISUALCODEC_INSTANCE_TEST_WEIGHTS)
+            set(_visual_instance_test_args "${IIVISUALCODEC_INSTANCE_TEST_GRAPH}" "${IIVISUALCODEC_INSTANCE_TEST_WEIGHTS}")
+            if(IIVISUALCODEC_INSTANCE_TEST_PHOTO)
+                list(APPEND _visual_instance_test_args "${IIVISUALCODEC_INSTANCE_TEST_PHOTO}")
+                if(IIVISUALCODEC_INSTANCE_TEST_LAYOUT)
+                    list(APPEND _visual_instance_test_args "${IIVISUALCODEC_INSTANCE_TEST_LAYOUT}")
+                endif()
+            elseif(IIVISUALCODEC_INSTANCE_TEST_LAYOUT)
+                message(FATAL_ERROR "An instance test graph layout requires a photo fixture")
+            endif()
+            add_test(NAME iiVisualCodec.yolact_ncnn COMMAND iiVisualCodec_yolact_ncnn ${_visual_instance_test_args})
+            set_tests_properties(iiVisualCodec.yolact_ncnn PROPERTIES TIMEOUT 900)
+        endif()
+        add_executable(iiVisualCodec_neural_segmentation tests/NeuralSegmentation.cpp)
+        target_link_libraries(iiVisualCodec_neural_segmentation PRIVATE iiVisualCodec::NeuralSegmentation)
+        set(IIVISUALCODEC_NEURAL_TEST_RESOURCES "" CACHE PATH "Explicit verified local segmentation model resources")
+        if(IIVISUALCODEC_NEURAL_TEST_RESOURCES)
+            add_test(NAME iiVisualCodec.neural_segmentation COMMAND iiVisualCodec_neural_segmentation
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/subject-conversion/subject.ncnn.param"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/subject-conversion/subject.ncnn.bin"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/sky-skysegsmall_sim-opt-fp16.param"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/sky-skysegsmall_sim-opt-fp16.bin"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/subject-reference-alpha-mask.bin")
+            set_tests_properties(iiVisualCodec.neural_segmentation PROPERTIES TIMEOUT 900)
+        endif()
+    endif()
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     set(_visual_user_home "$ENV{HOME}")
     if(_visual_user_home STREQUAL "")
@@ -284,6 +339,27 @@ if(BUILD_TESTING)
         add_test(NAME iiVisualCodec.python_visual_operations COMMAND "${CMAKE_COMMAND}" -E env
             "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_visual_operations.py")
+        add_test(NAME iiVisualCodec.python_yolact_instance COMMAND "${CMAKE_COMMAND}" -E env
+            "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_yolact_instance.py")
+        if(IIVISUALCODEC_NCNN AND IIVISUALCODEC_INSTANCE_TEST_GRAPH AND IIVISUALCODEC_INSTANCE_TEST_WEIGHTS)
+            add_test(NAME iiVisualCodec.python_yolact_ncnn COMMAND "${CMAKE_COMMAND}" -E env
+                "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_yolact_ncnn.py"
+                "${IIVISUALCODEC_INSTANCE_TEST_GRAPH}" "${IIVISUALCODEC_INSTANCE_TEST_WEIGHTS}"
+                "${IIVISUALCODEC_INSTANCE_TEST_LAYOUT}")
+            set_tests_properties(iiVisualCodec.python_yolact_ncnn PROPERTIES TIMEOUT 900)
+        endif()
+        if(IIVISUALCODEC_NCNN AND IIVISUALCODEC_NEURAL_TEST_RESOURCES)
+            add_test(NAME iiVisualCodec.python_neural_segmentation COMMAND "${CMAKE_COMMAND}" -E env
+                "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_neural_segmentation.py"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/subject-conversion/subject.ncnn.param"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/subject-conversion/subject.ncnn.bin"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/sky-skysegsmall_sim-opt-fp16.param"
+                "${IIVISUALCODEC_NEURAL_TEST_RESOURCES}/sky-skysegsmall_sim-opt-fp16.bin")
+            set_tests_properties(iiVisualCodec.python_neural_segmentation PROPERTIES TIMEOUT 900)
+        endif()
     endif()
     if(IIVISUALCODEC_3D)
         add_executable(iiVisualCodec_asset3d tests/asset3d.cpp)
