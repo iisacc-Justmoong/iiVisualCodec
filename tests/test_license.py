@@ -52,17 +52,17 @@ class LicenseTextTest(unittest.TestCase):
         self.assertIn("SPDX-License-Identifier: Apache-2.0", text)
         self.assertIn("Apache License 2.0", text)
         self.assertIn("Copyright (c) 2026 iisacc", text)
-        self.assertIn("AGPL", text)
+        self.assertNotIn("AGPL", text)
 
     def test_agent_policy(self):
         text = (ROOT / "AGENT.md").read_text(encoding="utf-8")
         self.assertIn("Apache License 2.0", text)
         self.assertIn("Copyright (c) 2026 iisacc", text)
-        self.assertIn("AGPL", text)
+        self.assertNotIn("AGPL", text)
 
     def test_first_party_claims_are_apache(self):
         packaging = (ROOT / "docs/Packaging.md").read_text(encoding="utf-8")
-        self.assertIn("SDK 자체는 Apache-2.0이다.", packaging)
+        self.assertIn("iiVisualCodec 모듈 자체는 Apache-2.0이다.", packaging)
         self.assertNotIn("SDK 자체는 MIT", packaging)
         cad = (ROOT / "docs/CAD.md").read_text(encoding="utf-8")
         self.assertIn("iiVisualCodec 자체 라이선스는 Apache-2.0이다.", cad)
@@ -116,7 +116,7 @@ class LicenseTextTest(unittest.TestCase):
             self.assertNotIn("SPDX-License-Identifier: MIT", text, str(path))
 
     def test_spdx_scan_skips_dependency_staging_and_build_trees(self):
-        with tempfile.TemporaryDirectory() as temporary:
+        with tempfile.TemporaryDirectory(dir=ROOT / "resources") as temporary:
             root = Path(temporary)
             for relative in (
                 "resources/dependencies/sources/vendor.h",

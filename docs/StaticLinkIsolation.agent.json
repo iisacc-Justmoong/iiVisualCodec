@@ -1,0 +1,63 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:6f91c408562f9ca12cd7e287fe862c58138c494491f2aa71718d035e5f96683a",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/StaticLinkIsolation.md",
+    "sha256": "e0fd7bb407735b6d9562e38152c4e612d722e1a03ce4db32243e2dae078043d0",
+    "bytes": 1115,
+    "line_count": 5,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "이미지 코덱 정적 링크 격리 계약",
+    "role": "reference",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 이미지 코덱 정적 링크 격리 계약\n",
+      "level": 1,
+      "title": "이미지 코덱 정적 링크 격리 계약"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 3,
+      "raw": "상태: iiVisualCodec 0.4.4에 구현하였다. `iiVisualCodec::Image`는 애플리케이션이 별도의 stb 이미지 코덱을 정적으로 함께 링크해도 충돌하지 않는다. 내장 stb 구현과 전역 설정은 이 모듈의 내부 구현이며 외부 C 심볼로 노출하지 않는다. 공개 C++ 이미지 API와 파일 형식 동작은 유지한다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 4,
+      "end_line": 4,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "정적 라이브러리를 실제 호출하는 소비자가 별도의 stb 이미지 및 쓰기 구현도 링크하는 자동 검증으로 충돌과 인코드·디코드 결과를 확인하였다. 모든 선택적 구성 요소와 Python을 포함한 macOS arm64 iiSDKBuilder 빌드와 자동 테스트 29개가 통과하였고, Windows x64와 Linux x86-64 교차 빌드 및 세 플랫폼의 외부 심볼 검사도 통과하였다. Windows와 Linux의 실제 실행은 검증하지 않았다. macOS의 `~/.local/SDK/iiVisualCodec-0.4.4` 전체 패키지에서 구형 코덱과의 C++ 동시 링크 및 Python 로딩 검사 2개가 별도 라이브러리 경로 환경 변수 없이 통과하였다.\n"
+    }
+  ]
+}

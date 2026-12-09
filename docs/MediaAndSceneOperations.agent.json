@@ -1,0 +1,99 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:19cfbe8ad1d8019d6fb4834c11297fae81684bb3d32b182fa244983d1814fe23",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiVisualCodec",
+    "name": "iiVisualCodec",
+    "root": "SDK/iiVisualCodec",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/MediaAndSceneOperations.md",
+    "sha256": "d2d0303d55a50662107dfb4359ccbadf049138a7d8369aa52ac648a8de432eef",
+    "bytes": 1413,
+    "line_count": 18,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "미디어 탐지와 3D 페이로드 계약",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 미디어 탐지와 3D 페이로드 계약\n",
+      "level": 1,
+      "title": "미디어 탐지와 3D 페이로드 계약"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 7,
+      "raw": "`MediaImportProbe`는 호출자가 소유한 바이트를 검사해 정지 이미지의 형식과\n치수 또는 동영상의 표시 정보 중 하나를 반환한다. 이미지 디코더를 먼저 검사하고\n이미지로 식별되지 않으면 선택형 Video 구성요소의 메모리 디먹서로 검사한다.\n입력·치수 한도는 각각의 코덱 계약을 따른다. 탐지는 전체 콘텐츠가 정상적으로\n디코딩됨을 보증하지 않으며 파일을 열거나 네트워크에 접근하지 않는다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 14,
+      "raw": "`SceneAssetImportPayloadBuilder`는 호출자가 보유한 본 파일과 부속 파일 번들을\n기존 Asset3D 파서로 읽어 소유한 `geometry::Scene`을 반환한다. 입력 단위와\n위쪽 축은 명시적 `ImportOptions`로 지정한다. `SceneAssetExportPayloadBuilder`는\n장면을 지정 포맷으로 변환해 모든 부속 파일이 포함된 소유 번들을 반환한다.\n둘 다 호스트 파일 시스템에 발행하지 않으며 오류와 자원 한도는 기존 Asset3D\n계약을 따른다. 결과의 보관과 발행은 호출자의 책임이다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 16,
+      "end_line": 18,
+      "raw": "각 객체는 상태가 없고 실행 결과만 반환하므로 독립 호출을 병렬로 사용할 수 있다.\n입력 span과 참조는 호출이 끝날 때까지 유효해야 한다. 백엔드별 내부 동시성은\n기존 Video·Asset3D 계약의 범위를 따른다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "미디어 탐지와 3D 페이로드 계약",
+      "anchor": "미디어-탐지와-3d-페이로드-계약",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0-manual",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

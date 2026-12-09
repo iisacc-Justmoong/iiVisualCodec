@@ -14,14 +14,14 @@
       "document_id": "urn:iisacc:document:6b6dbfe13bcdba259bced822ad2c98a6df385e43393847dc5a9ba69b51c7386d",
       "source": "AGENT.md",
       "agent_json": "docs/entrypoints/AGENT.agent.json",
-      "source_sha256": "3207fb4dad0f005fa6c639a503d73baf06985804df523e85e50e43ecefb5ad60",
+      "source_sha256": "9b336530a7e1ad0f520948dab7fd8e1fe644c786fe397c2ecbe095d537f9cc86",
       "role": "instructions"
     },
     {
       "document_id": "urn:iisacc:document:71c31649c772bd6a75544e817aff9aa05383a097df5b186022a4cce4ed5415d3",
       "source": "README.md",
       "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "cce7c83d2a974db297142ad2b8a29e9e482bb554b2ac884903640ed998d684da",
+      "source_sha256": "007db7b06ad55b28b8ef5b998af0211bea3f39a2026c31101082362ed8967e54",
       "role": "overview"
     },
     {
@@ -35,14 +35,14 @@
       "document_id": "urn:iisacc:document:b469cbb49799aa5762f55f8eae22e022c71c7c3096067317d3b3e04c79cec94d",
       "source": "docs/BuildLayout.md",
       "agent_json": "docs/BuildLayout.agent.json",
-      "source_sha256": "b5d60ab06bb2fc5e5fb19e75d86aa4aa9b128bfbe374c487300005fb6c237378",
+      "source_sha256": "fe755c18f9def13c41f1e2aa2583f868762b227c50e0db80c6af4919475da5dd",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:526d1870907997e9ba71390287629ae5739d9b601f536c94077a623449540670",
       "source": "docs/CAD.md",
       "agent_json": "docs/CAD.agent.json",
-      "source_sha256": "2021439e338c9746b6f0106665da3856fbbf233bef91a6da2206c7fd3c39159f",
+      "source_sha256": "5cb9bfc9478746af9baec75db6072f79e3b432d73b63ca1626c84d6b860e0174",
       "role": "guide"
     },
     {
@@ -63,7 +63,7 @@
       "document_id": "urn:iisacc:document:296d140c5b08910decc86e35d12e441171d4bba59d0bdd812b35c982d15c2c97",
       "source": "docs/DynamicLinking.md",
       "agent_json": "docs/DynamicLinking.agent.json",
-      "source_sha256": "193ecb449b417b631338563aa8b4759b88fc7b0d29eb9c8270a3774fdc9c5b66",
+      "source_sha256": "e8bb120ac7d7e5ed9f46af5e4bd07e951cd6185773d01ce961ba514f64e8e8fc",
       "role": "guide"
     },
     {
@@ -77,14 +77,21 @@
       "document_id": "urn:iisacc:document:5ed9264de75987c450ef32adb658ad6fc9bf8d53fae46af750362daa17be970a",
       "source": "docs/GeometryVerification.md",
       "agent_json": "docs/GeometryVerification.agent.json",
-      "source_sha256": "96ac40b28dabd152977550fe3198d427060ff0f147a99f92ad72ab4459296f2b",
+      "source_sha256": "b0dd43ed6a5a25787d7a23a6eaed08603db977116e5e93c86946f13be7047e89",
       "role": "evidence"
     },
     {
-      "document_id": "urn:iisacc:document:befdf1084ae4a680e05a84147ec03295c520ded6c534801bac789cd7562b52b7",
-      "source": "docs/License.md",
-      "agent_json": "docs/License.agent.json",
-      "source_sha256": "f90e33ced031b729a6c9bbd7dd665491fd5d860a980b5a8cb3dee62b3e3c960a",
+      "document_id": "urn:iisacc:document:1890fe015d04d3e0eb6e6c25f6f58980e9ff876daaaa8ce3791b2f31c6b8293e",
+      "source": "docs/ImageExportOperations.md",
+      "agent_json": "docs/ImageExportOperations.agent.json",
+      "source_sha256": "73a42653c3d3c7a7730d60c754df0d07861f8b7694b4e7150a67bb16b099f060",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:19cfbe8ad1d8019d6fb4834c11297fae81684bb3d32b182fa244983d1814fe23",
+      "source": "docs/MediaAndSceneOperations.md",
+      "agent_json": "docs/MediaAndSceneOperations.agent.json",
+      "source_sha256": "d2d0303d55a50662107dfb4359ccbadf049138a7d8369aa52ac648a8de432eef",
       "role": "guide"
     },
     {
@@ -105,15 +112,36 @@
       "document_id": "urn:iisacc:document:58cb520811e6848839c66c260ead943b4890cb137c126cce323a8286d29bb3f2",
       "source": "docs/Packaging.md",
       "agent_json": "docs/Packaging.agent.json",
-      "source_sha256": "ea58b670190a92efbb5c8fc915627598ca914cb52f2fbf780bd261a918beabc3",
+      "source_sha256": "4ede7fb7ba4d7d662299996a97f262c9937458c44dc3a11c508fa3ae3fa1ccb8",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:f46f53ee836f5a1e17d09804f91f8e8684d4454e51997897065376dcadaf2efb",
+      "source": "docs/PanoramaConversion.md",
+      "agent_json": "docs/PanoramaConversion.agent.json",
+      "source_sha256": "3ce3c293508eacc84f8c5a33447c1d5158019478c8be5580174c31266a93fb26",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:163aaf71ea8b5fbc36bc90f978379027e87c3e993a59f64c6d3bdcd490983fb8",
+      "source": "docs/PythonVisualOperations.md",
+      "agent_json": "docs/PythonVisualOperations.agent.json",
+      "source_sha256": "fa28b7636cd0dc3a63f5e12cdf1b8ccf16c1c466f6f7f76e2c5240443517864f",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:eedfe59e6bbc41f7bda4f3c0e66c4a8158b60745e67b482c4cabdae880584425",
       "source": "docs/README.md",
       "agent_json": "docs/README.agent.json",
-      "source_sha256": "32186f358269d96d29691e6b92094fee9f23f856bbc2426f075e91d1770856a0",
+      "source_sha256": "9d505968575cadffc489908a4a1450cf1121acb0e89b650af531d1bb26c83b16",
       "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:98419874a4a9fef784285c1a3087ff709bff415cf07d5261e12808f1a67f6f0b",
+      "source": "docs/ReliefExtrusion.md",
+      "agent_json": "docs/ReliefExtrusion.agent.json",
+      "source_sha256": "ff62ce16b22c4b109b14ee55e61c666887e4a73a551ba9fc47c2b4f4eab91014",
+      "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:7b3095cfdecf2e093099159fc3daad2f34ae1c624759f2ee188fc7eb4d69591b",
@@ -137,6 +165,13 @@
       "role": "guide"
     },
     {
+      "document_id": "urn:iisacc:document:6f91c408562f9ca12cd7e287fe862c58138c494491f2aa71718d035e5f96683a",
+      "source": "docs/StaticLinkIsolation.md",
+      "agent_json": "docs/StaticLinkIsolation.agent.json",
+      "source_sha256": "e0fd7bb407735b6d9562e38152c4e612d722e1a03ce4db32243e2dae078043d0",
+      "role": "reference"
+    },
+    {
       "document_id": "urn:iisacc:document:d69aa7d8e1cedb75ea5a3360775bf681e59a54045b3f5372087b065bcd2b014d",
       "source": "docs/Thumbnails.md",
       "agent_json": "docs/Thumbnails.agent.json",
@@ -154,14 +189,14 @@
       "document_id": "urn:iisacc:document:5032de34abc09327f75ecb1759c16b92b51526e7d8ae9fc3534538a9d83dc6e7",
       "source": "docs/Verification.md",
       "agent_json": "docs/Verification.agent.json",
-      "source_sha256": "15a9c622a21aabff04824424439c92c41ead3fd0c8a318f6ccad6232844efa3e",
+      "source_sha256": "60118bc97ce86f098f93b2f905f8678ced14b27352b09733c441fd84c65f265d",
       "role": "evidence"
     },
     {
       "document_id": "urn:iisacc:document:887460cd332ba926214722b489916141387a7efb4ea4469e8c01b424511da208",
       "source": "docs/Video.md",
       "agent_json": "docs/Video.agent.json",
-      "source_sha256": "97b4b53ceb182f4ce80870ee5c56a3867e390ded32e16966612ea3d1c8fa2843",
+      "source_sha256": "7eebfc6dcc48f07b199ed52db73b3c50ea89f42d6254a33c186215cae3adb1fa",
       "role": "guide"
     },
     {
@@ -172,17 +207,31 @@
       "role": "guide"
     },
     {
+      "document_id": "urn:iisacc:document:22d97444ebbf46eafec10af48917d9d2d2773a80aaf0dcf659c60366bc9c6acf",
+      "source": "docs/VisionOperations.md",
+      "agent_json": "docs/VisionOperations.agent.json",
+      "source_sha256": "c67205231079d704ebf662a769a1be98d406283934b82b0af1d5a53314c72857",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:4ca24eefcc6b3336326cda4ad7cf280eff3e893a06afa075662f9c90b8d863a0",
+      "source": "docs/VisionSemanticSegmentation.md",
+      "agent_json": "docs/VisionSemanticSegmentation.agent.json",
+      "source_sha256": "eee260546837dbfe08b0a57bc5dc8feb3e73b33c67e2cc7fe21c396cc9b8aaca",
+      "role": "guide"
+    },
+    {
       "document_id": "urn:iisacc:document:2f20bab68ed5bee46d40f937d0ee4b3725f08b1282bd079d432208ba5102224e",
       "source": "docs/VisionVerification.md",
       "agent_json": "docs/VisionVerification.agent.json",
-      "source_sha256": "d337e991e41557232a72d357cbfffa5dba004318fddb18af6365e0c7489ec188",
+      "source_sha256": "ff80c6a2b27689d5ad5752d55c81b5d5483b61c2db73cf84475a0e1ab545ec45",
       "role": "evidence"
     },
     {
       "document_id": "urn:iisacc:document:ef9ffc75377deda8714f27bae431676d23d87683ffa394c2a474aca133b0fafb",
       "source": "docs/documentation-structure.md",
       "agent_json": "docs/documentation-structure.agent.json",
-      "source_sha256": "747bc9506ad8508b31cb4297f15f134ac5daec89f6b2b8d373b256bc21a79567",
+      "source_sha256": "05b171dc37da7fe6f500705d6def9a8318e316454f4107c477755cee96dd7656",
       "role": "guide"
     },
     {
@@ -191,6 +240,20 @@
       "agent_json": "docs/mirrors/example/README.agent.json",
       "source_sha256": "e06f7d44f27edbd8a18fe3c5652efcf530ab4172476dfab13d959b862b1b8e6b",
       "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:052813ddf0273493caf8435e897ba8f2fe664d8982904ea0be39d3efb3a73b14",
+      "source": "docs/VisionInstanceSegmentation.md",
+      "agent_json": "docs/VisionInstanceSegmentation.agent.json",
+      "source_sha256": "eb240e274e8fa54f7f900a02c3cd604e5c9ab272322b2faa5c6b85852b0e12e7",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:befdf1084ae4a680e05a84147ec03295c520ded6c534801bac789cd7562b52b7",
+      "source": "docs/License.md",
+      "agent_json": "docs/License.agent.json",
+      "source_sha256": "c72d513068a3abfcd1038c65741226e9cd6b91a25ef1370f6766ea7f97b863fd",
+      "role": "guide"
     }
   ],
   "layout": {
@@ -201,7 +264,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

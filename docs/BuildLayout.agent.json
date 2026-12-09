@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/BuildLayout.md",
-    "sha256": "b5d60ab06bb2fc5e5fb19e75d86aa4aa9b128bfbe374c487300005fb6c237378",
-    "bytes": 2520,
-    "line_count": 11,
+    "sha256": "fe755c18f9def13c41f1e2aa2583f868762b227c50e0db80c6af4919475da5dd",
+    "bytes": 2842,
+    "line_count": 13,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -100,6 +100,20 @@
       "start_line": 11,
       "end_line": 11,
       "raw": "설치 staging은 `resources/staging/`의 새 하위 디렉터리만 허용하며 기존 디렉터리를 교체하거나 심볼릭 링크로 범위를 탈출하지 않는다. 기본 설치 위치는 `~/.local/SDK/iiVisualCodec`이며 `IISDK_NATIVE_PREFIX`로 변경할 수 있다. 기존 산출물이나 실행 중인 다른 프로젝트를 삭제하지 않도록 먼저 사용 여부를 확인한다. 과거 다중 빌드·로그 경로는 이력이며 현재 테스트 결과가 아니다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "표준 빌드 진입점은 iiSDKBuilder이며 각 구성은 iiSDKCore의 `Contracts` 구성 요소를 빌드 기반으로 명시적으로 참조한다. 이 참조는 빌드 내부 경계이며 기존 시각 코덱 공개 API나 설치된 소비자의 링크 인터페이스에 iiSDKCore 타입을 추가하지 않는다.\n"
     }
   ],
   "outline": [

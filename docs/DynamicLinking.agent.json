@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/DynamicLinking.md",
-    "sha256": "193ecb449b417b631338563aa8b4759b88fc7b0d29eb9c8270a3774fdc9c5b66",
-    "bytes": 922,
-    "line_count": 12,
+    "sha256": "e8bb120ac7d7e5ed9f46af5e4bd07e951cd6185773d01ce961ba514f64e8e8fc",
+    "bytes": 1506,
+    "line_count": 24,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -72,6 +72,78 @@
       "start_line": 12,
       "end_line": 12,
       "raw": "Emscripten 소비자 설정은 공유 사이드 모듈을 가져오기 전에 CMake의 공유 라이브러리 지원을 활성화한다. 앱의 메인 모듈 컴파일·링크 옵션은 빌더 또는 앱이 지정해야 한다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 14,
+      "end_line": 17,
+      "raw": "macOS에서 PNG를 프레임워크로 찾은 경우 이미지 코덱의 빌드 트리에는 해당\n프레임워크 상위 디렉터리를 실행 시 검색 경로로 추가한다. 설치된 라이브러리의\n`@loader_path` 계약은 유지되므로 배포자는 해당 프레임워크를 배포물에서 찾을 수\n있도록 준비해야 한다.\n",
+      "id": "b000009"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "---\n",
+      "id": "b000011"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 01:54 KST · macOS PNG 프레임워크 빌드 검색 경로 기록\n",
+      "id": "b000012"
+    },
+    {
+      "id": "b000013",
+      "kind": "blank",
+      "start_line": 21,
+      "end_line": 21,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000014"
+    },
+    {
+      "id": "b000015",
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "- 변경: Codex | 2026-12-10T01:54:00+09:00 | macOS PNG 프레임워크 빌드 검색 경로 기록.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T01:54:00+09:00 | macOS PNG 프레임워크 빌드 검색 경로 기록.",
+          "checked": null
+        }
+      ],
+      "id": "b000016"
     }
   ],
   "outline": [
@@ -82,6 +154,14 @@
       "title": "동적 라이브러리 빌드",
       "anchor": "동적-라이브러리-빌드",
       "start_line": 1
+    },
+    {
+      "block_id": "b000014",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 22
     }
   ],
   "indexes": {
@@ -99,6 +179,13 @@
         "text": "Emscripten 소비자 설정은 공유 사이드 모듈을 가져오기 전에 CMake의 공유 라이브러리 지원을 활성화한다. 앱의 메인 모듈 컴파일·링크 옵션은 빌더 또는 앱이 지정해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 17,
+        "text": "있도록 준비해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [],
@@ -106,7 +193,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

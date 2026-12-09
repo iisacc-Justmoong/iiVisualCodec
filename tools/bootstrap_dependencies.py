@@ -52,6 +52,32 @@ def verify_cmake_cache(cache_path, source, prefix, flags):
                 raise ValueError(f"--resume configuration differs: {key}")
     return hashlib.sha256(contents).hexdigest()
 
+
+def ffmpeg_configure_flags(configure, prefix, system):
+    """Describe the selected video backend, including its PNG dependency.
+
+    The caller supplies the source, installation prefix and host identity. The
+    returned arguments do not access the filesystem or launch a process.
+    With autodetection disabled, zlib must be requested explicitly: FFmpeg
+    otherwise disables the requested PNG encoder and decoder without failing.
+    """
+    flags = [str(configure), f"--prefix={prefix}", "--enable-shared", "--disable-static",
+             "--disable-gpl", "--disable-nonfree", "--disable-version3", "--disable-autodetect",
+             "--enable-zlib", "--disable-programs", "--disable-doc", "--disable-network", "--disable-avdevice",
+             "--disable-avfilter", "--disable-swresample", "--disable-debug", "--disable-everything",
+             "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-swscale", "--enable-libopenh264",
+             "--enable-decoder=h264,hevc,vp9,av1,mpeg4,mjpeg,ffv1,rawvideo,png",
+             "--enable-encoder=ffv1,mpeg4,mjpeg,rawvideo,png,libopenh264",
+             "--enable-parser=h264,hevc,vp9,av1,mpeg4video,mjpeg",
+             "--enable-demuxer=matroska,mov,avi", "--enable-muxer=matroska,mp4,mov,avi",
+             "--enable-bsf=av1_frame_merge,extract_extradata,vp9_superframe_split"]
+    if system == "Darwin":
+        flags += ["--enable-videotoolbox", "--enable-encoder=h264_videotoolbox,hevc_videotoolbox",
+                  "--install-name-dir=@rpath", "--extra-cflags=-mmacosx-version-min=12.0",
+                  "--extra-ldflags=-mmacosx-version-min=12.0"]
+    return flags
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=4)
@@ -116,20 +142,7 @@ def main():
         elif name == "FFmpeg":
             if os.name == "nt":
                 raise RuntimeError("Build FFmpeg with an MSYS2 shell/toolchain; pass its pkg-config prefix to CMake")
-            flags = [str(source / "configure"), f"--prefix={prefix}", "--enable-shared", "--disable-static",
-                     "--disable-gpl", "--disable-nonfree", "--disable-version3", "--disable-autodetect",
-                     "--disable-programs", "--disable-doc", "--disable-network", "--disable-avdevice",
-                     "--disable-avfilter", "--disable-swresample", "--disable-debug", "--disable-everything",
-                     "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-swscale", "--enable-libopenh264",
-                     "--enable-decoder=h264,hevc,vp9,av1,mpeg4,mjpeg,ffv1,rawvideo,png",
-                     "--enable-encoder=ffv1,mpeg4,mjpeg,rawvideo,png,libopenh264",
-                     "--enable-parser=h264,hevc,vp9,av1,mpeg4video,mjpeg",
-                     "--enable-demuxer=matroska,mov,avi", "--enable-muxer=matroska,mp4,mov,avi",
-                     "--enable-bsf=av1_frame_merge,extract_extradata,vp9_superframe_split"]
-            if platform.system() == "Darwin":
-                flags += ["--enable-videotoolbox", "--enable-encoder=h264_videotoolbox,hevc_videotoolbox",
-                          "--install-name-dir=@rpath", "--extra-cflags=-mmacosx-version-min=12.0",
-                          "--extra-ldflags=-mmacosx-version-min=12.0"]
+            flags = ffmpeg_configure_flags(source / "configure", prefix, platform.system())
             run(flags)
             run(["make", f"-j{args.jobs}"])
             run(["make", "install"])

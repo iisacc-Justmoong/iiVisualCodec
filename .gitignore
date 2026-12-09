@@ -8,3 +8,16 @@
 **/.*.iisacc-preview
 .DS_Store
 resources/
+
+# These small synthetic inputs are required by the public video tests.
+!/resources/
+/resources/*
+!/resources/video/
+/resources/video/*
+!/resources/video/README.md
+!/resources/video/display-sar-2x.mp4
+!/resources/video/display-matrix-90.mp4
+!/resources/video/display-tagged.mkv
+!/resources/video/display-frame-sei-90.mkv
+!/resources/video/display-subtitle.mkv
+!/resources/video/display-subtitle-only.mkv

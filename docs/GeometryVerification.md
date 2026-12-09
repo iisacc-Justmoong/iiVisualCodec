@@ -6,17 +6,15 @@
 
 ## 실행 결과
 
-| 검증 | 결과 | 증거 |
-| --- | --- | --- |
-| Release 전체 회귀 | 14/14 통과 | build/verification.xml |
-| ASan·UBSan 전체 회귀 | 14/14 통과 | build/asan/build/verification.xml |
-| 재배치 설치 키트 전체 소비 | 8/8 통과 | build/consumer/build/verification.xml |
-| Geometry 단독 | 2/2 통과 | build/geometry-consumer/build/verification.xml |
-| CAD 단독 | 2/2 통과 | build/cad-consumer/build/verification.xml |
-| Asset3D 단독 | 2/2 통과 | build/asset3d-consumer/build/verification.xml |
-| Vision 단독 | 2/2 통과 | build/vision-consumer/build/verification.xml |
-| Image·이전 호환 패키지 | 1/1 통과 | build/image-consumer/build/verification.xml |
-| SDK 모듈 등록·경량 소비 플래그 | 5/5 통과 | SDK/tests/test_module_names.py |
+- 검증: Release 전체 회귀; 결과: 14/14 통과; 증거: build/verification.xml
+- 검증: ASan·UBSan 전체 회귀; 결과: 14/14 통과; 증거: build/asan/build/verification.xml
+- 검증: 재배치 설치 키트 전체 소비; 결과: 8/8 통과; 증거: build/consumer/build/verification.xml
+- 검증: Geometry 단독; 결과: 2/2 통과; 증거: build/geometry-consumer/build/verification.xml
+- 검증: CAD 단독; 결과: 2/2 통과; 증거: build/cad-consumer/build/verification.xml
+- 검증: Asset3D 단독; 결과: 2/2 통과; 증거: build/asset3d-consumer/build/verification.xml
+- 검증: Vision 단독; 결과: 2/2 통과; 증거: build/vision-consumer/build/verification.xml
+- 검증: Image·이전 호환 패키지; 결과: 1/1 통과; 증거: build/image-consumer/build/verification.xml
+- 검증: SDK 모듈 등록·경량 소비 플래그; 결과: 5/5 통과; 증거: SDK/tests/test_module_names.py
 
 Source-only Geometry 8건과 Asset3D 구성 9건도 각각 통과했다. ASan·UBSan은 SDK와 검사 실행 파일의 계측이며, 모든 타사 공유 라이브러리를 계측한 결과는 아니다. Windows·Linux 실제 실행은 수행하지 않았다.
 

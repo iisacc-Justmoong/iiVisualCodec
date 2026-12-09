@@ -64,11 +64,17 @@ struct EncodeOptions final {
     spatial::Metadata spatial;
 };
 struct BackendInfo final { std::string version, license, configuration; };
+// Counts all demuxed streams without retaining their payload. The caller must
+// decide whether unsupported streams can be preserved before transforming.
+struct StreamInventory final {
+    std::uint32_t video=0,audio=0,subtitle=0,attachment=0,data=0,other=0;
+};
 [[nodiscard]] BackendInfo backend_info();
 // All I/O is bounded memory. External files, URLs and nested playlist access
 // are disabled; source audio/subtitle streams are not returned by this API.
 [[nodiscard]] Result<Info> inspect(std::span<const std::uint8_t>, Limits = {});
 [[nodiscard]] Result<DisplayInfo> inspect_display(std::span<const std::uint8_t>, Limits = {});
+[[nodiscard]] Result<StreamInventory> inspect_streams(std::span<const std::uint8_t>, Limits = {});
 [[nodiscard]] Result<Video> decode(std::span<const std::uint8_t>, Limits = {});
 // Cancellation is cooperative between bounded probing, packets, and frames;
 // it does not interrupt an individual backend call. No partial video is returned.

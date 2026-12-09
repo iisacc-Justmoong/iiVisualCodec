@@ -21,6 +21,17 @@ macOS 소비자에서 CMake가 비시스템 PNG 프레임워크를 선택하면 
 
 ## 재현 가능한 백엔드 빌드
 
+비디오 백엔드의 FFmpeg 설정은 자동 의존성 탐지를 끄므로 PNG 인코더와 디코더에
+필요한 zlib를 명시적으로 활성화한다. zlib 헤더와 라이브러리를 빌드 환경에서 찾을
+수 없으면 FFmpeg 설정이 실패한다. 이 옵션은 새로 빌드하는 백엔드에 적용되며 기존
+설치 라이브러리를 변경하지 않는다.
+
+2026-12-03에 호스트의 MinGW GCC로 FFmpeg 8.0.1을 Windows x86-64 대상으로
+구성해 zlib와 PNG 인코더·디코더, OpenH264 인코더가 켜지는 것을 확인했다. 이 검사는
+NASM이 없는 호스트에서 x86 어셈블리를 비활성화한 설정 검사이며 FFmpeg 라이브러리의
+빌드나 Windows 게스트 실행은 아니다. `bootstrap_dependencies.py`의 Windows 직접
+빌드는 여전히 지원하지 않는다. SDK 자체는 iiSDKBuilder 빌드와 CTest 28개가 통과했다.
+
 중단된 CMake 백엔드는 `--resume --only cad --jobs 8`처럼 기존 설정을 재사용할 수 있다. 소스·설치 prefix·캐시에 남은 빌드 옵션의 일치를 검사하고 캐시 SHA-256 및 선언된 설정 인자를 provenance에 기록한다. 상류가 제거한 미사용 스위치는 비교에서 제외하므로 새로운 기능 구성을 바꾸려면 `--resume` 없이 다시 구성한다. 이 옵션은 이미 구성된 소스 빌드에만 사용한다.
 
 `tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.
@@ -52,6 +63,15 @@ python3 -B tools/stage_package.py --destination resources/staging/package
 
 ## 라이선스와 소스 자료
 
-SDK 자체는 Apache-2.0이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.
+iiVisualCodec 모듈 자체는 Apache-2.0이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.
 
 OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.
+
+macOS Video 키트의 최소 지원 버전은 FFmpeg뿐 아니라 OpenH264를 비롯한 모든 공유 라이브러리에서 확인한다. 기존 바이너리는 배포 대상 환경 변수만 바꿔서는 수정되지 않으므로 필요한 경우 `build/`의 새 빌드 디렉터리에서 다시 빌드한다. 로컬 OpenH264 2.6.0은 macOS 12 대상으로 재빌드하여 기존 공개 심볼과 디코더 생성, FFmpeg를 통한 H.264 인코딩·디코딩을 현재 macOS 호스트에서 확인했다. macOS 12 장치에서의 실행 검증은 별도로 필요하다.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:49 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:49:00+09:00 | 라이선스 설명과 문서 색인 동기화.
