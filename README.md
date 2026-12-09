@@ -121,6 +121,19 @@ and optical flow. Its former ONNX/DNN model loader has been removed.
 `example/vision.cpp` performs an image-to-grayscale pipeline. No model file is
 loaded by this example. See [the runtime retirement contract](docs/RuntimeRetirement.md).
 
+## License
+
+SPDX-License-Identifier: Apache-2.0
+
+The SDK tree in this repository is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
+
+Third-party and vendored code, libraries, fonts, tools, and model weights
+keep their original licenses.
+
 ## Documentation entry points
 
 - Human overview: this English `README.md`.
@@ -149,3 +162,10 @@ tools/prepare_python_bindings.py` before configuring, or explicitly disable it w
 subject or sky models.
 
 The optional `iiVisualCodec::NeuralSegmentation` component provides explicit local CPU subject and sky masks through C++ and Python; callers supply trusted models. Enable `IIVISUALCODEC_NCNN` and see `docs/VisionSemanticSegmentation.md` for the model, resource, and memory contracts. Use iiSDKBuilder as the standard build entry point; iiSDKCore Contracts is the common build foundation.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 01:49 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T01:49:00+09:00 | 라이선스 설명과 문서 색인 동기화.

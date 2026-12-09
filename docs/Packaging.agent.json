@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Packaging.md",
-    "sha256": "005a8bc47ccf0088b9267b30132b7f13e23daba90db1dbcfca4044a808cade08",
-    "bytes": 9438,
-    "line_count": 59,
+    "sha256": "4ede7fb7ba4d7d662299996a97f262c9937458c44dc3a11c508fa3ae3fa1ccb8",
+    "bytes": 10590,
+    "line_count": 77,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -139,189 +139,275 @@
       "raw": "\n"
     },
     {
-      "id": "b000017",
       "kind": "paragraph",
       "start_line": 24,
-      "end_line": 24,
-      "raw": "중단된 CMake 백엔드는 `--resume --only cad --jobs 8`처럼 기존 설정을 재사용할 수 있다. 소스·설치 prefix·캐시에 남은 빌드 옵션의 일치를 검사하고 캐시 SHA-256 및 선언된 설정 인자를 provenance에 기록한다. 상류가 제거한 미사용 스위치는 비교에서 제외하므로 새로운 기능 구성을 바꾸려면 `--resume` 없이 다시 구성한다. 이 옵션은 이미 구성된 소스 빌드에만 사용한다.\n"
+      "end_line": 27,
+      "raw": "비디오 백엔드의 FFmpeg 설정은 자동 의존성 탐지를 끄므로 PNG 인코더와 디코더에\n필요한 zlib를 명시적으로 활성화한다. zlib 헤더와 라이브러리를 빌드 환경에서 찾을\n수 없으면 FFmpeg 설정이 실패한다. 이 옵션은 새로 빌드하는 백엔드에 적용되며 기존\n설치 라이브러리를 변경하지 않는다.\n",
+      "id": "b000017"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 25,
-      "end_line": 25,
+      "start_line": 28,
+      "end_line": 28,
       "raw": "\n"
     },
     {
-      "id": "b000019",
       "kind": "paragraph",
-      "start_line": 26,
-      "end_line": 26,
-      "raw": "`tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.\n"
+      "start_line": 29,
+      "end_line": 33,
+      "raw": "2026-12-03에 호스트의 MinGW GCC로 FFmpeg 8.0.1을 Windows x86-64 대상으로\n구성해 zlib와 PNG 인코더·디코더, OpenH264 인코더가 켜지는 것을 확인했다. 이 검사는\nNASM이 없는 호스트에서 x86 어셈블리를 비활성화한 설정 검사이며 FFmpeg 라이브러리의\n빌드나 Windows 게스트 실행은 아니다. `bootstrap_dependencies.py`의 Windows 직접\n빌드는 여전히 지원하지 않는다. SDK 자체는 iiSDKBuilder 빌드와 CTest 28개가 통과했다.\n",
+      "id": "b000019"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 27,
-      "end_line": 27,
+      "start_line": 34,
+      "end_line": 34,
       "raw": "\n"
     },
     {
       "id": "b000021",
-      "kind": "fenced_code",
-      "start_line": 28,
-      "end_line": 37,
-      "raw": "```sh\npython3 -B tools/bootstrap_dependencies.py --jobs 4\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix;$PWD/../build/congregation-native/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON \\\n  -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n```\n",
-      "language": "sh",
-      "code": "python3 -B tools/bootstrap_dependencies.py --jobs 4\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix;$PWD/../build/congregation-native/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON \\\n  -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n",
-      "closed": true
+      "kind": "paragraph",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "중단된 CMake 백엔드는 `--resume --only cad --jobs 8`처럼 기존 설정을 재사용할 수 있다. 소스·설치 prefix·캐시에 남은 빌드 옵션의 일치를 검사하고 캐시 SHA-256 및 선언된 설정 인자를 provenance에 기록한다. 상류가 제거한 미사용 스위치는 비교에서 제외하므로 새로운 기능 구성을 바꾸려면 `--resume` 없이 다시 구성한다. 이 옵션은 이미 구성된 소스 빌드에만 사용한다.\n"
     },
     {
       "id": "b000022",
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "`tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.\n"
+    },
+    {
+      "id": "b000024",
       "kind": "blank",
       "start_line": 38,
       "end_line": 38,
       "raw": "\n"
     },
     {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 39,
-      "end_line": 39,
-      "raw": "image 네이티브 키트는 iiSDKBuilder/tools/build_native_kit.py가 만든 PNG·JPEG·WebP·TIFF 정적 라이브러리·헤더·CMake export와 라이선스를 제공한다. 시스템 패키지를 이용해 소스 빌드할 수도 있지만 배포 시 실제 연결된 라이브러리와 그 라이선스·동적 의존성을 확인해야 한다. Video는 FFmpeg 8 이상에 해당하는 libavformat/libavcodec 62, libavutil 60, libswscale 9 이상의 패키지 API를 사용한다. 네이티브 Windows FFmpeg bootstrap은 MSYS2 도구 환경에서 따로 구성하고 CMake/pkg-config로 연결해야 한다. macOS의 실행 성공은 다른 플랫폼 실행 증거가 아니다.\n"
-    },
-    {
-      "id": "b000024",
-      "kind": "blank",
-      "start_line": 40,
-      "end_line": 40,
-      "raw": "\n"
-    },
-    {
       "id": "b000025",
-      "kind": "paragraph",
-      "start_line": 41,
-      "end_line": 41,
-      "raw": "정적 Image 패키지는 빌드 당시 사용한 libjpeg ABI 버전을 CMake 패키지에 기록하고, 소비자에게 동일한 ABI의 JPEG 라이브러리를 요구한다. 예를 들어 ABI 62로 컴파일한 코덱에 ABI 80 라이브러리를 연결하면 링크가 성공해도 JPEG 읽기와 쓰기가 실패한다. 헤더와 라이브러리는 같은 네이티브 키트에서 선택하고, 다른 ABI의 설치본으로 교체할 때는 코덱도 다시 빌드해야 한다. TIFF 등 다른 네이티브 의존성이 로드하는 JPEG 라이브러리까지 함께 확인해야 하며, 패키지의 직접 의존성 검사만으로 모든 플랫폼의 심볼 충돌이 해결되는 것은 아니다. 공유 Image 패키지는 자체 연결을 사용한다. 이전에 설치된 패키지에는 이 검사 정보가 없을 수 있으므로 업데이트 전에는 소비자에서 JPEG 왕복 검사를 수행해야 한다.\n"
+      "kind": "fenced_code",
+      "start_line": 39,
+      "end_line": 48,
+      "raw": "```sh\npython3 -B tools/bootstrap_dependencies.py --jobs 4\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix;$PWD/../build/congregation-native/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON \\\n  -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n```\n",
+      "language": "sh",
+      "code": "python3 -B tools/bootstrap_dependencies.py --jobs 4\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix;$PWD/../build/congregation-native/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON \\\n  -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n",
+      "closed": true
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 42,
-      "end_line": 42,
+      "start_line": 49,
+      "end_line": 49,
       "raw": "\n"
     },
     {
       "id": "b000027",
-      "kind": "heading",
-      "start_line": 43,
-      "end_line": 43,
-      "raw": "## 독립 패키지와 경로 이동 검사\n",
-      "level": 2,
-      "title": "독립 패키지와 경로 이동 검사"
+      "kind": "paragraph",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "image 네이티브 키트는 iiSDKBuilder/tools/build_native_kit.py가 만든 PNG·JPEG·WebP·TIFF 정적 라이브러리·헤더·CMake export와 라이선스를 제공한다. 시스템 패키지를 이용해 소스 빌드할 수도 있지만 배포 시 실제 연결된 라이브러리와 그 라이선스·동적 의존성을 확인해야 한다. Video는 FFmpeg 8 이상에 해당하는 libavformat/libavcodec 62, libavutil 60, libswscale 9 이상의 패키지 API를 사용한다. 네이티브 Windows FFmpeg bootstrap은 MSYS2 도구 환경에서 따로 구성하고 CMake/pkg-config로 연결해야 한다. macOS의 실행 성공은 다른 플랫폼 실행 증거가 아니다.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 44,
-      "end_line": 44,
+      "start_line": 51,
+      "end_line": 51,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 45,
-      "end_line": 45,
-      "raw": "`cmake --install`은 SDK 래퍼를 설치한다. `tools/stage_package.py`는 backend prefix 및 지정 image prefix에서 필요한 정적 이미지 코덱·헤더·export·라이선스와 SDK를 모아 `resources/staging/` 하위 배포 prefix를 만든다. 기존 출력 디렉터리와 이 루트 밖의 목적지를 거절한다. 기본 image prefix는 SDK/build/congregation-native/prefix이다. 현재 staging 도구의 정적 이미지 라이브러리 파일 목록은 해당 POSIX 네이티브 키트용이며 다른 툴체인의 파일명은 별도로 구성해야 한다.\n"
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "정적 Image 패키지는 빌드 당시 사용한 libjpeg ABI 버전을 CMake 패키지에 기록하고, 소비자에게 동일한 ABI의 JPEG 라이브러리를 요구한다. 예를 들어 ABI 62로 컴파일한 코덱에 ABI 80 라이브러리를 연결하면 링크가 성공해도 JPEG 읽기와 쓰기가 실패한다. 헤더와 라이브러리는 같은 네이티브 키트에서 선택하고, 다른 ABI의 설치본으로 교체할 때는 코덱도 다시 빌드해야 한다. TIFF 등 다른 네이티브 의존성이 로드하는 JPEG 라이브러리까지 함께 확인해야 하며, 패키지의 직접 의존성 검사만으로 모든 플랫폼의 심볼 충돌이 해결되는 것은 아니다. 공유 Image 패키지는 자체 연결을 사용한다. 이전에 설치된 패키지에는 이 검사 정보가 없을 수 있으므로 업데이트 전에는 소비자에서 JPEG 왕복 검사를 수행해야 한다.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 46,
-      "end_line": 46,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "\n"
     },
     {
       "id": "b000031",
+      "kind": "heading",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "## 독립 패키지와 경로 이동 검사\n",
+      "level": 2,
+      "title": "독립 패키지와 경로 이동 검사"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "`cmake --install`은 SDK 래퍼를 설치한다. `tools/stage_package.py`는 backend prefix 및 지정 image prefix에서 필요한 정적 이미지 코덱·헤더·export·라이선스와 SDK를 모아 `resources/staging/` 하위 배포 prefix를 만든다. 기존 출력 디렉터리와 이 루트 밖의 목적지를 거절한다. 기본 image prefix는 SDK/build/congregation-native/prefix이다. 현재 staging 도구의 정적 이미지 라이브러리 파일 목록은 해당 POSIX 네이티브 키트용이며 다른 툴체인의 파일명은 별도로 구성해야 한다.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
       "kind": "fenced_code",
-      "start_line": 47,
-      "end_line": 49,
+      "start_line": 58,
+      "end_line": 60,
       "raw": "```sh\npython3 -B tools/stage_package.py --destination resources/staging/package\n```\n",
       "language": "sh",
       "code": "python3 -B tools/stage_package.py --destination resources/staging/package\n",
       "closed": true
     },
     {
-      "id": "b000032",
-      "kind": "blank",
-      "start_line": 50,
-      "end_line": 50,
-      "raw": "\n"
-    },
-    {
-      "id": "b000033",
-      "kind": "paragraph",
-      "start_line": 51,
-      "end_line": 51,
-      "raw": "소비자 검사는 사용 중인 빌드가 없을 때 `build/`를 소비자 설정으로 교체하여 수행하고, 검사가 끝나면 모듈 빌드를 다시 구성한다. 이미지 전용 소비자는 `-DVISUAL_IMAGE_ONLY=ON`으로 구성한다. 테스트 파일은 `resources/.t/`의 임시 공간에서 생성하고 검사 후 정리한다. 과거 다중 빌드와 JUnit 파일을 전제로 하는 `tests/package_audit.py`는 과거 검증 기록용이며 현재 클린 빌드의 자동 검사는 아니다.\n"
-    },
-    {
-      "id": "b000034",
-      "kind": "blank",
-      "start_line": 52,
-      "end_line": 52,
-      "raw": "\n"
-    },
-    {
-      "id": "b000035",
-      "kind": "heading",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "## 라이선스와 소스 자료\n",
-      "level": 2,
-      "title": "라이선스와 소스 자료"
-    },
-    {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 55,
-      "raw": "SDK 자체는 MIT이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.\n"
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "소비자 검사는 사용 중인 빌드가 없을 때 `build/`를 소비자 설정으로 교체하여 수행하고, 검사가 끝나면 모듈 빌드를 다시 구성한다. 이미지 전용 소비자는 `-DVISUAL_IMAGE_ONLY=ON`으로 구성한다. 테스트 파일은 `resources/.t/`의 임시 공간에서 생성하고 검사 후 정리한다. 과거 다중 빌드와 JUnit 파일을 전제로 하는 `tests/package_audit.py`는 과거 검증 기록용이며 현재 클린 빌드의 자동 검사는 아니다.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 63,
+      "end_line": 63,
       "raw": "\n"
     },
     {
       "id": "b000039",
-      "kind": "paragraph",
-      "start_line": 57,
-      "end_line": 57,
-      "raw": "OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.\n"
+      "kind": "heading",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "## 라이선스와 소스 자료\n",
+      "level": 2,
+      "title": "라이선스와 소스 자료"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 65,
+      "end_line": 65,
       "raw": "\n"
     },
     {
-      "id": "b000041",
       "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "iiVisualCodec 모듈 자체는 Apache-2.0이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.\n",
+      "id": "b000041"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.\n"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 69,
+      "end_line": 69,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 70,
+      "end_line": 70,
       "raw": "macOS Video 키트의 최소 지원 버전은 FFmpeg뿐 아니라 OpenH264를 비롯한 모든 공유 라이브러리에서 확인한다. 기존 바이너리는 배포 대상 환경 변수만 바꿔서는 수정되지 않으므로 필요한 경우 `build/`의 새 빌드 디렉터리에서 다시 빌드한다. 로컬 OpenH264 2.6.0은 macOS 12 대상으로 재빌드하여 기존 공개 심볼과 디코더 생성, FFmpeg를 통한 H.264 인코딩·디코딩을 현재 macOS 호스트에서 확인했다. macOS 12 장치에서의 실행 검증은 별도로 필요하다.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "---\n",
+      "id": "b000047"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 01:49 KST · 모듈 라이선스와 제품 라이선스 범위 정리\n",
+      "id": "b000048"
+    },
+    {
+      "id": "b000049",
+      "kind": "blank",
+      "start_line": 74,
+      "end_line": 74,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000050"
+    },
+    {
+      "id": "b000051",
+      "kind": "blank",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "- 변경: Codex | 2026-12-10T01:49:00+09:00 | 라이선스 설명과 문서 색인 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T01:49:00+09:00 | 라이선스 설명과 문서 색인 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000052"
     }
   ],
   "outline": [
@@ -342,20 +428,28 @@
       "start_line": 22
     },
     {
-      "block_id": "b000027",
+      "block_id": "b000031",
       "parent_id": "b000001",
       "level": 2,
       "title": "독립 패키지와 경로 이동 검사",
       "anchor": "독립-패키지와-경로-이동-검사",
-      "start_line": 43
+      "start_line": 54
     },
     {
-      "block_id": "b000035",
+      "block_id": "b000039",
       "parent_id": "b000001",
       "level": 2,
       "title": "라이선스와 소스 자료",
       "anchor": "라이선스와-소스-자료",
-      "start_line": 53
+      "start_line": 64
+    },
+    {
+      "block_id": "b000050",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 75
     }
   ],
   "indexes": {
@@ -364,6 +458,20 @@
         "block_id": "b000003",
         "line": 3,
         "text": "0.4는 Geometry·Asset3D·CAD를 추가한다. Assimp 6.0.5와 OCCT 8.0.1은 공식 소스 archive 및 SHA-256을 고정한다. 각각 `bootstrap_dependencies.py --only 3d`, `--only cad`로 빌드한다. 공통 Geometry만 요청하면 두 백엔드와 OpenCV·FFmpeg·OpenUSD를 탐색하지 않는다. 기존 스테이지에는 `python3 -B tools/stage_package.py --refresh-geometry --destination resources/staging/relocated` 후 `cmake --install build --prefix \"$PWD/resources/staging/relocated\"`로 새 모듈을 합친다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 7,
+        "text": "0.3은 Vision·OpenCV 구성요소도 제공한다. OpenCV 4.14.0은 같은 체크섬 매니페스트에 고정하고 `bootstrap_dependencies.py --only opencv`로 독립 빌드한다. 전체 bootstrap과 새 패키지 staging은 OpenCV 헤더·공유 라이브러리·CMake export·재배포 고지를 포함한다. 기존 스테이지에는 `python3 -B tools/stage_package.py --refresh-opencv --destination resources/staging/relocated`로 OpenCV payload를 합칠 수 있다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 9,
+        "text": "Image-only·Vision-only·Geometry-only 소비자는 선택하지 않은 백엔드 검색을 끈 상태에서 별도로 빌드·실행한다. 전체 소비자는 설치된 타깃으로 미디어·AI·3D·CAD 계약과 통합 예제를 실행한다. 자동 감사는 tests/package_audit.py에 있다. VisionVerification.md는 0.3 당시 기록이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -382,50 +490,78 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000013",
+        "line": 19,
+        "text": "앱의 배포용 런타임 검색 경로를 설정해야 하며, 이 설정만으로 이동 가능한 앱이",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 27,
+        "text": "설치 라이브러리를 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000019",
-        "line": 26,
-        "text": "`tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.",
+        "line": 33,
+        "text": "빌드는 여전히 지원하지 않는다. SDK 자체는 iiSDKBuilder 빌드와 CTest 28개가 통과했다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 35,
+        "text": "중단된 CMake 백엔드는 `--resume --only cad --jobs 8`처럼 기존 설정을 재사용할 수 있다. 소스·설치 prefix·캐시에 남은 빌드 옵션의 일치를 검사하고 캐시 SHA-256 및 선언된 설정 인자를 provenance에 기록한다. 상류가 제거한 미사용 스위치는 비교에서 제외하므로 새로운 기능 구성을 바꾸려면 `--resume` 없이 다시 구성한다. 이 옵션은 이미 구성된 소스 빌드에만 사용한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 39,
+        "line": 37,
+        "text": "`tools/dependencies.json`이 공식 소스 URL·버전·SHA-256을 고정한다. `tools/bootstrap_dependencies.py`는 다운로드·체크섬 검사·추출 경로 검사 후 원본 archive·소스·로그·설치 prefix를 `resources/dependencies/`에 둔다. 컴파일 중간 결과는 `build/dependency-build/`에 둔다. 라이브러리별 provenance JSON에 실행한 명령을 기록한다. OpenH264는 BSD 소프트웨어 H.264 인코더이다. FFmpeg는 공유 LGPL 구성으로 네트워크·GPL·nonfree·자동 외부 라이브러리 탐색을 끈다. OpenUSD는 Python·이미징·렌더러를 제외한 네이티브 장면 라이브러리이며 oneTBB를 사용한다. C++ 라이브러리는 Python 인터프리터를 실행하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 50,
         "text": "image 네이티브 키트는 iiSDKBuilder/tools/build_native_kit.py가 만든 PNG·JPEG·WebP·TIFF 정적 라이브러리·헤더·CMake export와 라이선스를 제공한다. 시스템 패키지를 이용해 소스 빌드할 수도 있지만 배포 시 실제 연결된 라이브러리와 그 라이선스·동적 의존성을 확인해야 한다. Video는 FFmpeg 8 이상에 해당하는 libavformat/libavcodec 62, libavutil 60, libswscale 9 이상의 패키지 API를 사용한다. 네이티브 Windows FFmpeg bootstrap은 MSYS2 도구 환경에서 따로 구성하고 CMake/pkg-config로 연결해야 한다. macOS의 실행 성공은 다른 플랫폼 실행 증거가 아니다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000025",
-        "line": 41,
+        "block_id": "b000029",
+        "line": 52,
         "text": "정적 Image 패키지는 빌드 당시 사용한 libjpeg ABI 버전을 CMake 패키지에 기록하고, 소비자에게 동일한 ABI의 JPEG 라이브러리를 요구한다. 예를 들어 ABI 62로 컴파일한 코덱에 ABI 80 라이브러리를 연결하면 링크가 성공해도 JPEG 읽기와 쓰기가 실패한다. 헤더와 라이브러리는 같은 네이티브 키트에서 선택하고, 다른 ABI의 설치본으로 교체할 때는 코덱도 다시 빌드해야 한다. TIFF 등 다른 네이티브 의존성이 로드하는 JPEG 라이브러리까지 함께 확인해야 하며, 패키지의 직접 의존성 검사만으로 모든 플랫폼의 심볼 충돌이 해결되는 것은 아니다. 공유 Image 패키지는 자체 연결을 사용한다. 이전에 설치된 패키지에는 이 검사 정보가 없을 수 있으므로 업데이트 전에는 소비자에서 JPEG 왕복 검사를 수행해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000029",
-        "line": 45,
+        "block_id": "b000033",
+        "line": 56,
         "text": "`cmake --install`은 SDK 래퍼를 설치한다. `tools/stage_package.py`는 backend prefix 및 지정 image prefix에서 필요한 정적 이미지 코덱·헤더·export·라이선스와 SDK를 모아 `resources/staging/` 하위 배포 prefix를 만든다. 기존 출력 디렉터리와 이 루트 밖의 목적지를 거절한다. 기본 image prefix는 SDK/build/congregation-native/prefix이다. 현재 staging 도구의 정적 이미지 라이브러리 파일 목록은 해당 POSIX 네이티브 키트용이며 다른 툴체인의 파일명은 별도로 구성해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000037",
-        "line": 55,
-        "text": "SDK 자체는 MIT이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.",
+        "block_id": "b000041",
+        "line": 66,
+        "text": "iiVisualCodec 모듈 자체는 Apache-2.0이다. OpenH264·OpenUSD·oneTBB의 재배포 라이선스·고지는 각각 원본의 LICENSE/NOTICE에서 가져온다. FFmpeg를 포함한 패키지는 GPL/nonfree를 비활성화한 공유 라이브러리, 실제 configure 명령, 고정된 원본 소스 archive, LGPL 고지를 포함한다. FFmpeg 공식 지침은 [공식 라이선스 안내](https://ffmpeg.org/legal.html)를 따른다. 최종 제품에서의 라이브러리 교체·재링크 조건, 고지와 소스 제공은 제품 배포자가 유지해야 한다. 외부 FFmpeg 도구를 사용한 테스트와 SDK가 링크하는 LGPL FFmpeg는 구분한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000039",
-        "line": 57,
+        "block_id": "b000043",
+        "line": 68,
         "text": "OpenUSD의 빌드 선택과 필수 의존성은 [공식 빌드 문서](https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md)에 근거한다. 사용자 설치본 ~/.local과 실행 중인 제품 앱은 staging 단계에서 수정하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000041",
-        "line": 59,
+        "block_id": "b000045",
+        "line": 70,
         "text": "macOS Video 키트의 최소 지원 버전은 FFmpeg뿐 아니라 OpenH264를 비롯한 모든 공유 라이브러리에서 확인한다. 기존 바이너리는 배포 대상 환경 변수만 바꿔서는 수정되지 않으므로 필요한 경우 `build/`의 새 빌드 디렉터리에서 다시 빌드한다. 로컬 OpenH264 2.6.0은 macOS 12 대상으로 재빌드하여 기존 공개 심볼과 디코더 생성, FFmpeg를 통한 H.264 인코딩·디코딩을 현재 macOS 호스트에서 확인했다. macOS 12 장치에서의 실행 검증은 별도로 필요하다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -433,36 +569,36 @@
     ],
     "commands": [
       {
-        "block_id": "b000021",
+        "block_id": "b000025",
         "language": "sh",
         "code": "python3 -B tools/bootstrap_dependencies.py --jobs 4\nexport PKG_CONFIG_PATH=\"$PWD/resources/dependencies/prefix/lib/pkgconfig\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DCMAKE_PREFIX_PATH=\"$PWD/resources/dependencies/prefix;$PWD/../build/congregation-native/prefix\" \\\n  -DCMAKE_FIND_FRAMEWORK=LAST -DCMAKE_DISABLE_FIND_PACKAGE_Qt5=ON \\\n  -DCMAKE_DISABLE_FIND_PACKAGE_Qt6=ON\ncmake --build build --parallel 4\nctest --test-dir build --output-on-failure\n"
       },
       {
-        "block_id": "b000031",
+        "block_id": "b000035",
         "language": "sh",
         "code": "python3 -B tools/stage_package.py --destination resources/staging/package\n"
       }
     ],
     "links": [
       {
-        "block_id": "b000037",
+        "block_id": "b000041",
         "label": "공식 라이선스 안내",
         "target": "https://ffmpeg.org/legal.html",
         "kind": "external",
-        "line": 55
+        "line": 66
       },
       {
-        "block_id": "b000039",
+        "block_id": "b000043",
         "label": "공식 빌드 문서",
         "target": "https://github.com/PixarAnimationStudios/OpenUSD/blob/v26.11.1/BUILDING.md",
         "kind": "external",
-        "line": 57
+        "line": 68
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

@@ -118,6 +118,12 @@ else()
     target_sources(iiVisualCodecImage PRIVATE src/Image/ColorUnsupported.cpp)
 endif()
 target_link_libraries(iiVisualCodecImage PRIVATE PNG::PNG JPEG::JPEG TIFF::TIFF ZLIB::ZLIB WebP::webp)
+# CMake's FindPNG may return a framework directory without adding its parent
+# to the build-tree runtime search path. Keep the location local to the build;
+# installed packages still resolve dependencies from the deployed bundle.
+if(APPLE AND BUILD_SHARED_LIBS AND PNG_LIBRARY_RELEASE MATCHES "^(.*)/[^/]+\\.framework(/.*)?$")
+    set_property(TARGET iiVisualCodecImage APPEND PROPERTY BUILD_RPATH "${CMAKE_MATCH_1}")
+endif()
 target_include_directories(iiVisualCodecImage PRIVATE third_party/stb)
 visual_library(iiVisualCodecSpatial Spatial src/Spatial/Spatial.cpp src/Spatial/PanoramaProjectionConverter.cpp)
 target_link_libraries(iiVisualCodecSpatial PUBLIC iiVisualCodec::Image)
@@ -245,6 +251,10 @@ if(BUILD_TESTING)
         endif()
     endif()
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME iiVisualCodec.license COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_license.py")
+    set_tests_properties(iiVisualCodec.license PROPERTIES ENVIRONMENT
+        "IIVISUALCODEC_CONFIG=${CMAKE_CURRENT_BINARY_DIR}/iiVisualCodecConfig.cmake;IIIMAGECODEC_CONFIG=${CMAKE_CURRENT_BINARY_DIR}/iiImageCodecConfig.cmake")
     set(_visual_user_home "$ENV{HOME}")
     if(_visual_user_home STREQUAL "")
         set(_visual_user_home "$ENV{USERPROFILE}")
@@ -426,7 +436,7 @@ write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/iiImageCodecConfig
     VERSION 0.1.0 COMPATIBILITY SameMajorVersion)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/iiImageCodecConfig.cmake" "${CMAKE_CURRENT_BINARY_DIR}/iiImageCodecConfigVersion.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/iiImageCodec)
-install(FILES README.md LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiVisualCodec)
+install(FILES README.md LICENSE NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/iiVisualCodec)
 install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/iiVisualCodec/docs)
 install(DIRECTORY third_party/stb/ DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/iiVisualCodec-stb
     FILES_MATCHING PATTERN "LICENSE*" PATTERN "README*")
