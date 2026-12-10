@@ -8,16 +8,20 @@ extern "C" {
 #include <libavutil/imgutils.h>
 #include <libavutil/pixdesc.h>
 #include <libavutil/rational.h>
+#include <libavutil/samplefmt.h>
+#include <libavutil/channel_layout.h>
 #include <libavutil/spherical.h>
 #include <libavutil/stereo3d.h>
 #include <libswscale/swscale.h>
 }
 #include <climits>
 #include <array>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <exception>
 #include <memory>
+#include <limits>
 #include <optional>
 #include <numbers>
 #include <string_view>
@@ -51,7 +55,7 @@ struct Input final {
     }
 };
 int deny_open(AVFormatContext*,AVIOContext**,const char*,int,AVDictionary**){return AVERROR(EPERM);}
-image::Result<std::unique_ptr<Input>> open(std::span<const std::uint8_t> bytes,Limits limits){
+image::Result<std::unique_ptr<Input>> open(std::span<const std::uint8_t> bytes,Limits limits,bool audio=false){
     if(!safe_license())return detail::error(image::ErrorCode::unsupported_format,"Video backend requires a GPL/nonfree-disabled LGPL FFmpeg build");
     if(bytes.empty())return detail::error(image::ErrorCode::invalid_input,"Empty video input");
     if(bytes.size()>limits.input_bytes || bytes.size()>std::size_t(INT64_MAX))return detail::error(image::ErrorCode::limit_exceeded,"Compressed video exceeds input budget");
@@ -65,7 +69,7 @@ image::Result<std::unique_ptr<Input>> open(std::span<const std::uint8_t> bytes,L
     input->format->max_analyze_duration=AV_TIME_BASE;
     input->format->max_streams=32;
     AVDictionary* dict=nullptr;
-    av_dict_set(&dict,"format_whitelist","matroska,webm,mov,avi",0);
+    av_dict_set(&dict,"format_whitelist",audio ? "matroska,webm,mov,avi,wav,mp3,flac,ogg,aac" : "matroska,webm,mov,avi",0);
     av_dict_set(&dict,"protocol_whitelist","",0);
     auto code=avformat_open_input(&input->format,nullptr,nullptr,&dict);av_dict_free(&dict);
     if(code<0)return failure("Cannot open bounded video input",code);
@@ -300,6 +304,107 @@ Result<Video> decode(std::span<const std::uint8_t> bytes,Limits limits){
     if(!timed)return std::unexpected(std::move(timed.error()));
     return std::move(timed->video);
 }
+Result<Audio> decode_audio(std::span<const std::uint8_t> bytes,std::uint32_t stream_index,AudioLimits limits,
+                           const std::function<bool()>& cancelled)try{
+    const auto stopped=[](){return detail::error(image::ErrorCode::cancelled,"Audio decoding was cancelled");};
+    if(cancelled && cancelled())return stopped();
+    if(!limits.input_bytes || !limits.decoded_bytes || !limits.sample_frames || !limits.chunks || !limits.packets)
+        return detail::error(image::ErrorCode::invalid_input,"Audio decode budgets must be positive");
+    Limits input_limits;input_limits.input_bytes=limits.input_bytes;
+    auto input=open(bytes,input_limits,true);if(!input)return std::unexpected(input.error());
+    auto* format=(*input)->format;
+    if(stream_index>=format->nb_streams || !format->streams[stream_index] ||
+       !format->streams[stream_index]->codecpar || format->streams[stream_index]->codecpar->codec_type!=AVMEDIA_TYPE_AUDIO)
+        return detail::error(image::ErrorCode::invalid_input,"The requested container stream is not audio");
+    auto* stream=format->streams[stream_index];
+    if(stream->time_base.num<=0 || stream->time_base.den<=0)
+        return detail::error(image::ErrorCode::invalid_input,"Audio stream has no valid time base");
+    const auto* codec=avcodec_find_decoder(stream->codecpar->codec_id);
+    if(!codec)return detail::error(image::ErrorCode::unsupported_format,"No decoder for audio codec");
+    Context context{avcodec_alloc_context3(codec)};if(!context.ptr)return failure("Cannot allocate audio decoder");
+    auto code=avcodec_parameters_to_context(context.ptr,stream->codecpar);if(code<0)return failure("Cannot configure audio decoder",code);
+    context.ptr->thread_count=1;context.ptr->pkt_timebase=stream->time_base;
+    context.ptr->err_recognition=AV_EF_CAREFUL|AV_EF_EXPLODE;
+    code=avcodec_open2(context.ptr,codec,nullptr);if(code<0)return failure("Cannot open audio decoder",code);
+    Packet packet;AvFrame frame;if(!packet.ptr || !frame.ptr)return failure("Cannot allocate audio decode buffers");
+    Audio result;result.time_base={stream->time_base.num,stream->time_base.den};result.codec=avcodec_get_name(stream->codecpar->codec_id);
+    std::size_t sample_frames=0,decoded_bytes=0,packets=0;
+    auto receive=[&]()->Result<void>{
+        for(;;){
+            if(cancelled && cancelled())return stopped();
+            const auto status=avcodec_receive_frame(context.ptr,frame.ptr);
+            if(status==AVERROR(EAGAIN) || status==AVERROR_EOF)return {};
+            if(status<0)return failure("Cannot decode audio frame",status);
+            const auto channels=frame.ptr->ch_layout.nb_channels;
+            const auto rate=frame.ptr->sample_rate;
+            if(frame.ptr->flags&AV_FRAME_FLAG_CORRUPT)return failure("Corrupt decoded audio frame");
+            if(channels<1 || channels>2 || rate<8000 || rate>192000 || frame.ptr->nb_samples<=0 ||
+               frame.ptr->best_effort_timestamp==AV_NOPTS_VALUE)
+                return detail::error(image::ErrorCode::unsupported_format,"Audio requires timed mono/stereo samples at 8000..192000 Hz");
+            if(frame.ptr->ch_layout.order==AV_CHANNEL_ORDER_NATIVE &&
+               frame.ptr->ch_layout.u.mask!=(channels==1 ? AV_CH_LAYOUT_MONO : AV_CH_LAYOUT_STEREO))
+                return detail::error(image::ErrorCode::unsupported_format,"Audio channel layout is not mono or stereo");
+            if(frame.ptr->ch_layout.order!=AV_CHANNEL_ORDER_NATIVE && frame.ptr->ch_layout.order!=AV_CHANNEL_ORDER_UNSPEC)
+                return detail::error(image::ErrorCode::unsupported_format,"Audio channel order is unsupported");
+            if(result.sample_rate && (result.sample_rate!=std::uint32_t(rate) || result.channels!=std::uint32_t(channels)))
+                return detail::error(image::ErrorCode::unsupported_format,"Audio format changes within the stream");
+            const auto frames=std::size_t(frame.ptr->nb_samples),count=frames*std::size_t(channels);
+            if(frames>limits.sample_frames-sample_frames || result.chunks.size()>=limits.chunks ||
+               count>(limits.decoded_bytes-decoded_bytes)/sizeof(float))
+                return detail::error(image::ErrorCode::limit_exceeded,"Decoded audio exceeds the supplied budget");
+            const auto format_value=AVSampleFormat(frame.ptr->format);
+            const auto packed=av_get_packed_sample_fmt(format_value);
+            const auto bytes_per_sample=av_get_bytes_per_sample(format_value);
+            const bool planar=av_sample_fmt_is_planar(format_value)!=0;
+            if(bytes_per_sample<=0 || !frame.ptr->extended_data || frame.ptr->linesize[0]<0 ||
+               std::size_t(frame.ptr->linesize[0])/std::size_t(bytes_per_sample)<frames*(planar ? 1u : std::size_t(channels)))
+                return detail::error(image::ErrorCode::invalid_input,"Decoded audio buffer is incomplete");
+            if(packed!=AV_SAMPLE_FMT_U8 && packed!=AV_SAMPLE_FMT_S16 && packed!=AV_SAMPLE_FMT_S32 &&
+               packed!=AV_SAMPLE_FMT_S64 && packed!=AV_SAMPLE_FMT_FLT && packed!=AV_SAMPLE_FMT_DBL)
+                return detail::error(image::ErrorCode::unsupported_format,"Decoded audio sample format is unsupported");
+            AudioChunk chunk;chunk.pts=frame.ptr->best_effort_timestamp;chunk.samples.resize(count);
+            for(std::size_t i=0;i<frames;++i)for(int channel=0;channel<channels;++channel){
+                const auto* plane=frame.ptr->extended_data[planar ? channel : 0];
+                if(!plane)return detail::error(image::ErrorCode::invalid_input,"Decoded audio plane is missing");
+                const auto* sample=plane+(planar ? i : i*std::size_t(channels)+std::size_t(channel))*std::size_t(bytes_per_sample);
+                double value=0;
+                switch(packed){
+                case AV_SAMPLE_FMT_U8:value=(double(*sample)-128.)/128.;break;
+                case AV_SAMPLE_FMT_S16:{std::int16_t v;std::memcpy(&v,sample,sizeof(v));value=double(v)/32768.;break;}
+                case AV_SAMPLE_FMT_S32:{std::int32_t v;std::memcpy(&v,sample,sizeof(v));value=double(v)/2147483648.;break;}
+                case AV_SAMPLE_FMT_S64:{std::int64_t v;std::memcpy(&v,sample,sizeof(v));value=double(v)/9223372036854775808.;break;}
+                case AV_SAMPLE_FMT_FLT:{float v;std::memcpy(&v,sample,sizeof(v));value=v;break;}
+                case AV_SAMPLE_FMT_DBL:{double v;std::memcpy(&v,sample,sizeof(v));value=v;break;}
+                default:break;
+                }
+                if(!std::isfinite(value) || std::abs(value)>std::numeric_limits<float>::max())
+                    return detail::error(image::ErrorCode::invalid_input,"Decoded audio contains a non-finite sample");
+                chunk.samples[i*std::size_t(channels)+std::size_t(channel)]=float(value);
+            }
+            result.sample_rate=std::uint32_t(rate);result.channels=std::uint32_t(channels);
+            sample_frames+=frames;decoded_bytes+=count*sizeof(float);result.chunks.push_back(std::move(chunk));av_frame_unref(frame.ptr);
+        }
+    };
+    for(;;){
+        if(cancelled && cancelled())return stopped();
+        code=av_read_frame(format,packet.ptr);if(code<0)break;
+        if(++packets>limits.packets)return detail::error(image::ErrorCode::limit_exceeded,"Audio packet budget exceeded");
+        if(packet.ptr->stream_index==int(stream_index)){
+            if(packet.ptr->flags&AV_PKT_FLAG_CORRUPT)return failure("Corrupt encoded audio packet");
+            const auto sent=avcodec_send_packet(context.ptr,packet.ptr);if(sent<0)return failure("Cannot submit audio packet",sent);
+            auto received=receive();if(!received)return std::unexpected(received.error());
+        }
+        av_packet_unref(packet.ptr);
+    }
+    if(code!=AVERROR_EOF)return failure("Audio demuxing failed",code);
+    code=avcodec_send_packet(context.ptr,nullptr);if(code<0)return failure("Cannot flush audio decoder",code);
+    auto received=receive();if(!received)return std::unexpected(received.error());
+    if(cancelled && cancelled())return stopped();
+    if(result.chunks.empty())return failure("Audio contains no complete samples");
+    return result;
+}catch(const std::bad_alloc&){return detail::error(image::ErrorCode::limit_exceeded,"Audio decoding allocation failed");}
+ catch(const std::exception& error){return detail::error(image::ErrorCode::codec_failure,error.what());}
+ catch(...){return detail::error(image::ErrorCode::codec_failure,"Audio decode callback failed");}
 Result<std::vector<std::uint8_t>> encode(std::span<const FrameView> frames,EncodeOptions options,Limits limits)try{
     if(!safe_license())return detail::error(image::ErrorCode::unsupported_format,"Video backend requires an LGPL build without GPL/nonfree options");
     if(frames.empty() || options.time_base.numerator<=0 || options.time_base.denominator<=0 || options.bit_rate<=0 || !container_name(options.container))

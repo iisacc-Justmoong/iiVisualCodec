@@ -2,7 +2,10 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <map>
 #include <new>
+#include <numeric>
+#include <unordered_map>
 
 namespace ii::visual::geometry {
 namespace {
@@ -31,11 +34,18 @@ Result<void> validate(const Transform& t) {
 Result<void> validate(const Mesh& m, Limits l) {
     if(m.positions.empty()||m.indices.empty()||m.indices.size()%3) return invalid("Mesh requires vertices and triangle indices");
     if(m.positions.size()>l.vertices||m.indices.size()>l.indices||m.positions.size()>UINT32_MAX) return limit();
-    if((!m.normals.empty()&&m.normals.size()!=m.positions.size())||(!m.texcoords.empty()&&m.texcoords.size()!=m.positions.size())||(!m.source_faces.empty()&&m.source_faces.size()!=m.indices.size()/3)) return invalid("Mesh attribute count mismatch");
+    if((!m.normals.empty()&&m.normals.size()!=m.positions.size())||(!m.texcoords.empty()&&m.texcoords.size()!=m.positions.size())||
+       (!m.source_faces.empty()&&m.source_faces.size()!=m.indices.size()/3)||
+       (!m.face_materials.empty()&&(m.face_materials.size()!=m.indices.size()/3||m.material))||
+       (!m.face_attributes.empty()&&m.face_attributes.size()!=m.indices.size()/3)) return invalid("Mesh attribute count mismatch");
     for(const auto& p:m.positions)if(!finite(p))return invalid("Nonfinite vertex");
     for(const auto& p:m.normals)if(!finite(p))return invalid("Nonfinite normal");
     for(const auto& p:m.texcoords)if(!finite(p))return invalid("Nonfinite texture coordinate");
     for(auto i:m.indices)if(i>=m.positions.size())return invalid("Triangle index out of range");
+    for(auto flags:m.face_attributes)
+        if ((flags&~std::uint8_t(mesh_face_uv|mesh_face_normal)) ||
+            ((flags&mesh_face_uv)&&m.texcoords.empty()) || ((flags&mesh_face_normal)&&m.normals.empty()))
+            return invalid("Invalid per-face mesh attributes");
     return {};
 }
 Result<void> validate(const Scene& s, Limits l) {
@@ -48,13 +58,20 @@ Result<void> validate(const Scene& s, Limits l) {
         if(m.positions.size()>l.vertices-v||m.indices.size()>l.indices-i)return limit();
         v+=m.positions.size();i+=m.indices.size();
         if(m.material&&*m.material>=s.materials.size())return invalid("Material index out of range");
+        for(const auto material:m.face_materials)
+            if(material && *material>=s.materials.size())return invalid("Face material index out of range");
     }
     for(const auto& t:s.textures){if(t.bytes.empty())return invalid("Empty encoded texture");if(t.bytes.size()>l.texture_bytes-b)return limit();b+=t.bytes.size();}
     for(const auto& m:s.materials) {
         if(!finite(m.base_color)||!std::isfinite(m.metallic)||!std::isfinite(m.roughness))return invalid("Nonfinite material");
         for(auto x:m.base_color)if(x<0||x>1)return invalid("Material colour outside [0,1]");
         if(m.metallic<0||m.metallic>1||m.roughness<0||m.roughness>1)return invalid("Material factor outside [0,1]");
+        if((m.alpha_mode!="OPAQUE" && m.alpha_mode!="MASK" && m.alpha_mode!="BLEND") ||
+           !std::isfinite(m.alpha_cutoff) || m.alpha_cutoff<0 || m.alpha_cutoff>1)
+            return invalid("Invalid material alpha mode or cutoff");
         if(m.base_color_texture&&*m.base_color_texture>=s.textures.size())return invalid("Texture index out of range");
+        for(const auto texture:m.auxiliary_textures)
+            if(texture && *texture>=s.textures.size())return invalid("Auxiliary texture index out of range");
     }
     // Parent ordering guarantees acyclic traversal; bound references as well as nodes.
     std::vector<std::size_t> depths;
@@ -104,8 +121,93 @@ Result<Mesh> with_normals(Mesh m,Limits l) try {
         for(auto idx:{a,b,c})for(int k=0;k<3;++k)m.normals[idx][k]+=n[k];
     }
     for(auto& n:m.normals)normalize(n);
+    for(auto& flags:m.face_attributes)flags|=mesh_face_normal;
     if(auto r=validate(m,l);!r)return std::unexpected(r.error());return m;
 }catch(const std::bad_alloc&){return limit();}
+static Result<std::vector<Mesh>> split_components(const Mesh& source,std::size_t maximum_components,Limits l,bool edge_connected) try {
+    if (auto valid=validate(source,l);!valid) return std::unexpected(valid.error());
+    if (!maximum_components || !l.meshes) return limit();
+    const auto count=source.indices.size()/3;
+    struct EdgeOwners {std::size_t first=0,second=0,count=0;};
+    constexpr std::size_t per_triangle=3*(sizeof(std::pair<Vec3,Vec3>)+sizeof(EdgeOwners)+4*sizeof(void*));
+    if (edge_connected && count>l.output_bytes/per_triangle) return limit();
+    std::vector<std::size_t> parent(count);std::iota(parent.begin(),parent.end(),0);
+    const auto root=[&](std::size_t index) {
+        while (parent[index]!=index) {parent[index]=parent[parent[index]];index=parent[index];}
+        return index;
+    };
+    // Exact positions reconnect exported seams without collapsing distinct
+    // texture coordinates or normals in the returned geometry. The edge
+    // variant deliberately keeps corner-touching solids independent.
+    const auto connect=[&](std::size_t a,std::size_t b) {
+        a=root(a);b=root(b);if (a!=b) parent[std::max(a,b)]=std::min(a,b);
+    };
+    if (edge_connected) {
+        std::map<std::pair<Vec3,Vec3>,EdgeOwners> owners;
+        for (std::size_t triangle=0;triangle<count;++triangle) for (std::size_t corner=0;corner<3;++corner) {
+            auto a=source.positions[source.indices[triangle*3+corner]];
+            auto b=source.positions[source.indices[triangle*3+(corner+1)%3]];
+            if (a==b) continue;
+            if (b<a) std::swap(a,b);
+            auto& entry=owners[std::pair{a,b}];
+            if (!entry.count) entry.first=triangle;
+            else if (entry.count==1) entry.second=triangle;
+            ++entry.count;
+        }
+        for (const auto& [edge,entry]:owners) {
+            (void)edge;
+            if (entry.count==2) connect(entry.first,entry.second);
+        }
+    } else {
+        std::map<Vec3,std::size_t> first;
+        for (std::size_t triangle=0;triangle<count;++triangle) for (int corner=0;corner<3;++corner) {
+            const auto index=source.indices[triangle*3+std::size_t(corner)];
+            const auto [entry,inserted]=first.emplace(source.positions[index],triangle);
+            if (!inserted) connect(triangle,entry->second);
+        }
+    }
+    std::map<std::size_t,std::vector<std::size_t>> components;
+    for (std::size_t triangle=0;triangle<count;++triangle) {
+        const auto key=root(triangle);
+        auto entry=components.find(key);
+        if (entry==components.end()) {
+            if (components.size()>=maximum_components || components.size()>=l.meshes) return limit();
+            entry=components.emplace(key,std::vector<std::size_t>{}).first;
+        }
+        entry->second.push_back(triangle);
+    }
+    std::vector<Mesh> result;result.reserve(components.size());
+    for (const auto& [key,triangles]:components) {
+        (void)key;Mesh part;part.name=source.name;part.material=source.material;
+        if (components.size()>1) part.name+=" "+std::to_string(result.size()+1);
+        part.indices.reserve(triangles.size()*3);
+        if (!source.source_faces.empty()) part.source_faces.reserve(triangles.size());
+        std::unordered_map<std::uint32_t,std::uint32_t> remap;
+        for (const auto triangle:triangles) {
+            for (int corner=0;corner<3;++corner) {
+                const auto original=source.indices[triangle*3+std::size_t(corner)];
+                auto [entry,inserted]=remap.emplace(original,static_cast<std::uint32_t>(part.positions.size()));
+                if (inserted) {
+                    part.positions.push_back(source.positions[original]);
+                    if (!source.normals.empty()) part.normals.push_back(source.normals[original]);
+                    if (!source.texcoords.empty()) part.texcoords.push_back(source.texcoords[original]);
+                }
+                part.indices.push_back(entry->second);
+            }
+            if (!source.source_faces.empty()) part.source_faces.push_back(source.source_faces[triangle]);
+            if (!source.face_materials.empty()) part.face_materials.push_back(source.face_materials[triangle]);
+            if (!source.face_attributes.empty()) part.face_attributes.push_back(source.face_attributes[triangle]);
+        }
+        result.push_back(std::move(part));
+    }
+    return result;
+} catch (const std::bad_alloc&) {return limit();}
+Result<std::vector<Mesh>> split_connected_components(const Mesh& source,std::size_t maximum_components,Limits l) {
+    return split_components(source,maximum_components,l,false);
+}
+Result<std::vector<Mesh>> split_edge_connected_components(const Mesh& source,std::size_t maximum_components,Limits l) {
+    return split_components(source,maximum_components,l,true);
+}
 Result<std::vector<Mesh>> flatten(const Scene& s,Limits l) try {
     if(auto r=validate(s,l);!r)return std::unexpected(r.error());
     Transform basis;const double u=s.metres_per_unit;
@@ -124,6 +226,45 @@ Result<std::vector<Mesh>> flatten(const Scene& s,Limits l) try {
     }
     if(result.empty())return invalid("Scene has no mesh instances");return result;
 }catch(const std::bad_alloc&){return limit();}
+Result<Scene> unify_scene(const Scene& source,Limits limits) try {
+    auto flattened=flatten(source,limits);if(!flattened)return std::unexpected(flattened.error());
+    if(flattened->empty())return invalid("The scene has no mesh instances");
+    std::size_t vertices=0,indices=0;bool any_uv=false,any_normals=false,any_faces=false;
+    for(const auto& mesh:*flattened) {
+        if(mesh.positions.size()>limits.vertices-vertices || mesh.indices.size()>limits.indices-indices)return limit();
+        vertices+=mesh.positions.size();indices+=mesh.indices.size();
+        any_uv=any_uv||!mesh.texcoords.empty();any_normals=any_normals||!mesh.normals.empty();
+        any_faces=any_faces||!mesh.source_faces.empty();
+    }
+    if(vertices>std::numeric_limits<std::uint32_t>::max())return limit();
+    Mesh merged;merged.name="Unified Scene";merged.positions.reserve(vertices);merged.indices.reserve(indices);
+    if(any_uv)merged.texcoords.reserve(vertices);if(any_normals)merged.normals.reserve(vertices);
+    if(any_faces)merged.source_faces.reserve(indices/3);
+    merged.face_materials.reserve(indices/3);merged.face_attributes.reserve(indices/3);
+    for(const auto& mesh:*flattened) {
+        const auto base=static_cast<std::uint32_t>(merged.positions.size());
+        merged.positions.insert(merged.positions.end(),mesh.positions.begin(),mesh.positions.end());
+        if(any_uv) {
+            if(mesh.texcoords.empty())merged.texcoords.insert(merged.texcoords.end(),mesh.positions.size(),Vec2{});
+            else merged.texcoords.insert(merged.texcoords.end(),mesh.texcoords.begin(),mesh.texcoords.end());
+        }
+        if(any_normals) {
+            if(mesh.normals.empty())merged.normals.insert(merged.normals.end(),mesh.positions.size(),Vec3{});
+            else merged.normals.insert(merged.normals.end(),mesh.normals.begin(),mesh.normals.end());
+        }
+        for(auto index:mesh.indices)merged.indices.push_back(base+index);
+        for(std::size_t face=0;face<mesh.indices.size()/3;++face) {
+            merged.face_materials.push_back(mesh.face_materials.empty() ? mesh.material : mesh.face_materials[face]);
+            merged.face_attributes.push_back(mesh.face_attributes.empty() ?
+                std::uint8_t((mesh.texcoords.empty()?0:mesh_face_uv)|(mesh.normals.empty()?0:mesh_face_normal)) : mesh.face_attributes[face]);
+            if(any_faces)merged.source_faces.push_back(mesh.source_faces.empty() ? std::numeric_limits<std::uint32_t>::max() : mesh.source_faces[face]);
+        }
+    }
+    Scene result=source;result.metres_per_unit=1;result.up_axis=UpAxis::y;
+    result.meshes.clear();result.meshes.push_back(std::move(merged));result.nodes={{"Unified Scene",{},{},{0}}};
+    if(auto checked=validate(result,limits);!checked)return std::unexpected(checked.error());
+    return result;
+} catch(const std::bad_alloc&) {return limit();}
 Result<Bounds> bounds(const Scene& s,Limits l) {
     auto meshes=flatten(s,l);if(!meshes)return std::unexpected(meshes.error());
     Bounds b{meshes->front().positions.front(),meshes->front().positions.front()};

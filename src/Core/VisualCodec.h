@@ -14,6 +14,9 @@
 #include <iiVisualCodec/OpenCV.h>
 #include <iiVisualCodec/Geometry.h>
 #include <iiVisualCodec/ReliefExtrusion.h>
+#include <iiVisualCodec/MeshPrimitives.h>
+#include <iiVisualCodec/SolidExtrusion.h>
+#include <iiVisualCodec/SolidBoolean.h>
 #include <iiVisualCodec/Asset3D.h>
 #include <iiVisualCodec/SceneAssetPayload.h>
 #include <iiVisualCodec/CadCodec.h>

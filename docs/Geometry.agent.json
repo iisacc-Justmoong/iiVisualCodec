@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Geometry.md",
-    "sha256": "9ff1c806f372dab12d57db544ad3543e569e119fd0e79e955894803be7a96f39",
-    "bytes": 1174,
-    "line_count": 9,
+    "sha256": "d3dfc256ded216230fc671cc787cd45aeba36a36d7684dc734f19665c8b0400f",
+    "bytes": 2131,
+    "line_count": 13,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -86,6 +86,34 @@
       "start_line": 9,
       "end_line": 9,
       "raw": "입력 및 인스턴스 확장 후의 정점·인덱스·메시 수와 깊이·참조 수를 각각 제한한다. 이 한도는 백엔드 파서의 모든 내부 임시 할당을 제한하는 샌드박스가 아니다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "`SolidMaskExtrusion`은 호출자가 지정한 크기·깊이·알파 임계값의 실루엣을 앞면·뒷면·측면 삼각형 메시로 만든다. 연결 영역과 구멍을 유지하며 UV와 면 정보를 반환한다. 입력 수명과 출력 게시, 픽셀·기하 예산은 호출자가 관리한다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "`SolidSceneUnion`은 월드 공간의 삼각형 셸을 제한된 작업량과 메모리 예산 안에서 보수·합집합한다. 외향 셸 안의 내향 셸은 빈 공간으로 해석하고 기여한 면의 재질·UV·법선을 전달한다. 비다양체·모호한 경계나 감지된 자기 교차, 한도 초과는 부분 결과 없이 오류를 반환한다. 자기 교차 검사는 수학적으로 완전한 인증이 아니다. 내부 커널은 소스에 포함된 Apache-2.0 Manifold를 직렬로 사용하며 파일·장치나 공유 가변 설정에 접근하지 않는다. C++와 Python에서 별도 입력과 예산을 제공한다.\n"
     }
   ],
   "outline": [
@@ -101,9 +129,9 @@
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
-        "line": 3,
-        "text": "0.4의 `Geometry`는 표준 C++23으로 메시·삼각형 인덱스·법선·UV·재질·소유 텍스처·노드·인스턴스를 표현한다. `Asset3D`와 `CAD`가 이 계층에 의존한다. Geometry 자체는 Assimp와 Open CASCADE를 탐색하지 않는다.",
+        "block_id": "b000005",
+        "line": 5,
+        "text": "행 우선 행렬에 열벡터를 곱하며 이동은 `[3,7,11]`이다. USD의 기존 행벡터 계약과 구분한다. 부모 노드는 자식보다 앞에 배치한다. 순환·특이 행렬·비유한 좌표·범위 밖 인덱스·속성 개수 불일치를 거부한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -113,7 +141,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

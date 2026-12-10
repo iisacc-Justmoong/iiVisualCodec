@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/PythonVisualOperations.md",
-    "sha256": "fa28b7636cd0dc3a63f5e12cdf1b8ccf16c1c466f6f7f76e2c5240443517864f",
-    "bytes": 1644,
-    "line_count": 23,
+    "sha256": "bde0f6dc7d790bb021da721d6af4c2f45e715eba497fcf4ccb067af1a452b0ab",
+    "bytes": 2177,
+    "line_count": 25,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -53,24 +53,38 @@
       "raw": "\n"
     },
     {
-      "id": "b000005",
       "kind": "paragraph",
       "start_line": 8,
-      "end_line": 12,
-      "raw": "정지 이미지·공간·영상 인식·메시 객체는 기본 구성요소이며 동영상 탐지와\n장면 번들 교환은 각각 Video와 Asset3D를 빌드한 경우에만 제공한다.\n`SubjectSegmentationBackend`와 `SkySegmentationBackend`의 호출자 구현은\n정해진 이미지와 마스크 계약을 따라야 한다. 이 인터페이스만으로 내장 모델이\n준비되었다고 간주하지 않는다.\n"
+      "end_line": 8,
+      "raw": "Video 구성의 `decode_audio(data, stream_index, ...)`는 컨테이너 바이트와 실제 스트림 인덱스를 받아 샘플레이트·채널 수·시간 기준·코덱 및 PTS가 있는 PCM 블록을 반환한다. 블록의 `samples_f32_native`는 호스트 바이트 순서의 인터리브 float32 바이트이며 호출자가 소유한다. 입력·디코딩 크기와 샘플·블록·패킷 예산을 인자로 제한한다. 리샘플링과 장치 출력을 수행하지 않으며 미지원 입력은 예외로 보고한다.\n",
+      "id": "b000005"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 13,
-      "end_line": 13,
+      "start_line": 9,
+      "end_line": 9,
       "raw": "\n"
     },
     {
       "id": "b000007",
       "kind": "paragraph",
-      "start_line": 14,
-      "end_line": 23,
+      "start_line": 10,
+      "end_line": 14,
+      "raw": "정지 이미지·공간·영상 인식·메시 객체는 기본 구성요소이며 동영상 탐지와\n장면 번들 교환은 각각 Video와 Asset3D를 빌드한 경우에만 제공한다.\n`SubjectSegmentationBackend`와 `SkySegmentationBackend`의 호출자 구현은\n정해진 이미지와 마스크 계약을 따라야 한다. 이 인터페이스만으로 내장 모델이\n준비되었다고 간주하지 않는다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 16,
+      "end_line": 25,
       "raw": "데스크톱 빌드는 기본적으로 Python 확장을 포함한다. `python3 -B\ntools/prepare_python_bindings.py`는 BSD-3-Clause 라이선스의 pybind11 3.0.1을\n고정 SHA-256으로 검증해 `resources/dependencies/`에 준비한다. Python 개발\n헤더가 필요하며 `IIVISUALCODEC_PYTHON=OFF`로 확장을 제외할 수 있다.\niOS·Emscripten에서는 기본적으로 확장을 빌드하지 않는다. 설치된 확장은\n설치 접두사의 `lib/python`에서 가져온다.\n예를 들어 `iivisualcodec.JpegExportPreset().execute(90, 0xffffff)`는 JPEG\n설정을 반환한다. Video·Asset3D를 포함한 확장은 기존 네이티브 백엔드 공유\n라이브러리도 필요하다. Windows에서는 설치된 DLL 디렉터리를 Python 호출자가\n검색 경로에 추가해야 한다.\n"
     }
   ],
@@ -85,14 +99,36 @@
     }
   ],
   "indexes": {
-    "directive_candidates": [],
+    "directive_candidates": [
+      {
+        "block_id": "b000007",
+        "line": 14,
+        "text": "준비되었다고 간주하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 20,
+        "text": "iOS·Emscripten에서는 기본적으로 확장을 빌드하지 않는다. 설치된 확장은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 25,
+        "text": "검색 경로에 추가해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
     "commands": [],
     "links": [],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
-    "version": "1.0.0-manual",
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

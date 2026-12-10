@@ -4,6 +4,7 @@
 #include <assimp/IOStream.hpp>
 #include <assimp/IOSystem.hpp>
 #include <assimp/material.h>
+#include <assimp/GltfMaterial.h>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <assimp/version.h>
@@ -15,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace ii::visual::asset3d {
 namespace {
@@ -155,7 +157,7 @@ Scene import_scene(const aiScene& native,const Storage& files,const std::string&
         }else {
             auto key=path(name);auto pos=main.find_last_of('/');
             if(pos!=std::string::npos)key=path(main.substr(0,pos+1)+name);
-            auto found=files.files.find(key);if(found==files.files.end())invalid("Missing base-colour texture in virtual bundle: "+name);
+            auto found=files.files.find(key);if(found==files.files.end())invalid("Missing material texture in virtual bundle: "+name);
             if(found->second.size()>limits.texture_bytes-texture_bytes)limit();result.bytes=found->second;
             auto dot=name.find_last_of('.');if(dot!=std::string::npos)result.format_hint=name.substr(dot+1);
         }
@@ -167,8 +169,32 @@ Scene import_scene(const aiScene& native,const Storage& files,const std::string&
         aiColor4D color(.5f,.5f,.5f,1);
         if(aiGetMaterialColor(&src,AI_MATKEY_BASE_COLOR,&color)!=aiReturn_SUCCESS){aiGetMaterialColor(&src,AI_MATKEY_COLOR_DIFFUSE,&color);src.Get(AI_MATKEY_OPACITY,color.a);}
         material.base_color={color.r,color.g,color.b,color.a};
+        int sided=0;if(src.Get(AI_MATKEY_TWOSIDED,sided)==AI_SUCCESS)material.double_sided=sided!=0;
+        aiString alpha;const bool explicit_alpha=src.Get(AI_MATKEY_GLTF_ALPHAMODE,alpha)==AI_SUCCESS;
+        if(explicit_alpha)material.alpha_mode=alpha.C_Str();
+        else if(color.a<1)material.alpha_mode="BLEND";
+        src.Get(AI_MATKEY_GLTF_ALPHACUTOFF,material.alpha_cutoff);
         src.Get(AI_MATKEY_METALLIC_FACTOR,material.metallic);src.Get(AI_MATKEY_ROUGHNESS_FACTOR,material.roughness);
-        aiString tex;if(src.GetTexture(aiTextureType_BASE_COLOR,0,&tex)==aiReturn_SUCCESS||src.GetTexture(aiTextureType_DIFFUSE,0,&tex)==aiReturn_SUCCESS)material.base_color_texture=texture(tex.C_Str());
+        aiString tex;if(src.GetTexture(aiTextureType_BASE_COLOR,0,&tex)==aiReturn_SUCCESS||src.GetTexture(aiTextureType_DIFFUSE,0,&tex)==aiReturn_SUCCESS) {
+            material.base_color_texture=texture(tex.C_Str());
+            if(!explicit_alpha)material.alpha_mode="BLEND";
+        }
+        // Classic texture slots have direct meanings. A glTF metallic-roughness
+        // image packs multiple channels together, so it cannot be claimed as an
+        // independently editable roughness map without an explicit conversion.
+        constexpr std::array slots{
+            std::pair{geometry::AuxiliaryTexture::bump,aiTextureType_HEIGHT},
+            std::pair{geometry::AuxiliaryTexture::specular_color,aiTextureType_SPECULAR},
+            std::pair{geometry::AuxiliaryTexture::opacity,aiTextureType_OPACITY},
+            std::pair{geometry::AuxiliaryTexture::shininess,aiTextureType_SHININESS},
+            std::pair{geometry::AuxiliaryTexture::self_illumination,aiTextureType_EMISSIVE},
+            std::pair{geometry::AuxiliaryTexture::reflectivity,aiTextureType_REFLECTION},
+            std::pair{geometry::AuxiliaryTexture::depth,aiTextureType_DISPLACEMENT}};
+        for(const auto& [slot,type]:slots) {
+            aiString value;
+            if(src.GetTexture(type,0,&value)==aiReturn_SUCCESS)
+                material.auxiliary_textures[static_cast<std::size_t>(slot)]=texture(value.C_Str());
+        }
         scene.materials.push_back(std::move(material));
     }
     if(!native.mRootNode)invalid("3D asset has no root node");
@@ -190,6 +216,60 @@ Scene normalized(const Scene& source,Limits limits) {
     for(auto& mesh:scene.meshes){auto m=geometry::transformed(mesh,basis,limits);if(!m)throw Failure{m.error()};mesh=std::move(*m);}
     for(auto& node:scene.nodes){auto t=geometry::compose(basis,node.transform);if(!t)throw Failure{t.error()};t=geometry::compose(*t,inverse);if(!t)throw Failure{t.error()};node.transform=*t;}
     scene.metres_per_unit=1;scene.up_axis=geometry::UpAxis::y;return scene;
+}
+// Assimp's mesh has one material and one attribute layout. Partition a
+// multi-material SDK mesh into ordered export primitives, preserving node
+// instances and every triangle. This is a detached projection; the source
+// remains one editable mesh in the document's own archive.
+Scene export_primitives(Scene scene,Limits limits) {
+    using Key=std::pair<std::optional<std::size_t>,std::uint8_t>;
+    std::vector<geometry::Mesh> meshes;std::vector<std::vector<std::size_t>> mapping(scene.meshes.size());
+    std::size_t vertices=0,indices=0;
+    for(std::size_t index=0;index<scene.meshes.size();++index) {
+        const auto& source=scene.meshes[index];
+        std::map<Key,std::vector<std::size_t>> groups;
+        for(std::size_t face=0;face<source.indices.size()/3;++face) {
+            const auto material=source.face_materials.empty() ? source.material : source.face_materials[face];
+            const auto flags=source.face_attributes.empty() ? std::uint8_t(
+                (source.texcoords.empty()?0:geometry::mesh_face_uv)|(source.normals.empty()?0:geometry::mesh_face_normal)) : source.face_attributes[face];
+            groups[{material,flags}].push_back(face);
+        }
+        if(groups.size()>limits.meshes-meshes.size())limit();
+        for(const auto& [key,faces]:groups) {
+            geometry::Mesh part;part.name=source.name;part.material=key.first;
+            if(groups.size()>1)part.name+=" "+std::to_string(mapping[index].size()+1);
+            std::unordered_map<std::uint32_t,std::uint32_t> remap;
+            for(const auto face:faces) {
+                for(int corner=0;corner<3;++corner) {
+                    const auto original=source.indices[face*3+std::size_t(corner)];
+                    auto [entry,inserted]=remap.emplace(original,static_cast<std::uint32_t>(part.positions.size()));
+                    if(inserted) {
+                        if(part.positions.size()>=limits.vertices-vertices)limit();
+                        part.positions.push_back(source.positions[original]);
+                        if(key.second&geometry::mesh_face_normal)part.normals.push_back(source.normals[original]);
+                        if(key.second&geometry::mesh_face_uv)part.texcoords.push_back(source.texcoords[original]);
+                    }
+                    if(part.indices.size()>=limits.indices-indices)limit();
+                    part.indices.push_back(entry->second);
+                }
+                if(!source.source_faces.empty())part.source_faces.push_back(source.source_faces[face]);
+            }
+            vertices+=part.positions.size();indices+=part.indices.size();
+            mapping[index].push_back(meshes.size());meshes.push_back(std::move(part));
+        }
+    }
+    std::size_t references=0;
+    for(auto& node:scene.nodes) {
+        std::vector<std::size_t> parts;
+        for(const auto index:node.meshes) {
+            if(index>=mapping.size() || references>limits.nodes || mapping[index].size()>limits.nodes-references)limit();
+            references+=mapping[index].size();parts.insert(parts.end(),mapping[index].begin(),mapping[index].end());
+        }
+        node.meshes=std::move(parts);
+    }
+    scene.meshes=std::move(meshes);
+    if(auto valid=geometry::validate(scene,limits);!valid)throw Failure{valid.error()};
+    return scene;
 }
 std::unique_ptr<aiScene> export_scene(const Scene& source) {
     auto out=std::make_unique<aiScene>();out->mNumMeshes=static_cast<unsigned>(source.meshes.size());out->mMeshes=new aiMesh*[out->mNumMeshes]{};
@@ -214,6 +294,9 @@ std::unique_ptr<aiScene> export_scene(const Scene& source) {
         m->AddProperty(&color,1,AI_MATKEY_BASE_COLOR);m->AddProperty(&color,1,AI_MATKEY_COLOR_DIFFUSE);
         m->AddProperty(&src.metallic,1,AI_MATKEY_METALLIC_FACTOR);m->AddProperty(&src.roughness,1,AI_MATKEY_ROUGHNESS_FACTOR);
         m->AddProperty(&c[3],1,AI_MATKEY_OPACITY);
+        const int sided=src.double_sided ? 1 : 0;m->AddProperty(&sided,1,AI_MATKEY_TWOSIDED);
+        aiString alpha(src.alpha_mode);m->AddProperty(&alpha,AI_MATKEY_GLTF_ALPHAMODE);
+        m->AddProperty(&src.alpha_cutoff,1,AI_MATKEY_GLTF_ALPHACUTOFF);
         if(src.base_color_texture){aiString name("*"+std::to_string(*src.base_color_texture));m->AddProperty(&name,AI_MATKEY_TEXTURE(aiTextureType_BASE_COLOR,0));m->AddProperty(&name,AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE,0));}
     }
     out->mNumTextures=static_cast<unsigned>(source.textures.size());if(out->mNumTextures)out->mTextures=new aiTexture*[out->mNumTextures]{};
@@ -269,6 +352,13 @@ Result<Bundle> encode(const Scene& source,Format format,std::string_view main_fi
         auto meshes=geometry::flatten(scene,limits);if(!meshes)throw Failure{meshes.error()};scene.meshes=std::move(*meshes);scene.nodes={{"mesh",{},{},{}}};
         for(std::size_t i=0;i<scene.meshes.size();++i)scene.nodes[0].meshes.push_back(i);
     }
+    scene=export_primitives(std::move(scene),limits);
+    // The current exporters do not guarantee round trips for every authored
+    // auxiliary channel. Fail explicitly instead of silently dropping maps.
+    for(const auto& material:scene.materials)
+        if(std::any_of(material.auxiliary_textures.begin(),material.auxiliary_textures.end(),
+                       [](const auto& texture){return texture.has_value();}))
+            fail(image::ErrorCode::unsupported_format,"Export of auxiliary material maps is not supported");
     // Embedded base-colour textures are retained in glTF/GLB. Other exporters
     // have incompatible texture publication policies, so require explicit removal.
     if(!scene.textures.empty()&&format!=Format::gltf&&format!=Format::glb)fail(image::ErrorCode::unsupported_format,"Textured export currently requires glTF or GLB");

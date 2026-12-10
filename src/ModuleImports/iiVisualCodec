@@ -14,6 +14,8 @@
 #if defined(IISDK_IMPORT_IIVISUALCODEC_GEOMETRY)
 #include <iiVisualCodec/Geometry.h>
 #include <iiVisualCodec/ReliefExtrusion.h>
+#include <iiVisualCodec/MeshPrimitives.h>
+#include <iiVisualCodec/SolidExtrusion.h>
 #endif
 
 #if defined(IISDK_IMPORT_IIVISUALCODEC_IMAGE)

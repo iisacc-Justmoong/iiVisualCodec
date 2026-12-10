@@ -1,5 +1,11 @@
 # iiVisualCodec 0.2 검증 기록
 
+## 오디오 디코더 구성 · 2026-12-07
+
+표준 FFmpeg 구성에 오디오 디코더·컨테이너와 Opus의 `swresample` 의존성을 추가하고 OpenH264 pkg-config 경로의 재배치를 수정했다. 별도 macOS arm64 LGPL 키트를 만든 뒤 현재 소스의 Video와 Python 확장을 iiSDKBuilder로 빌드·설치 스테이징했다. 실제 메모리 WAV의 Python 디코딩과 바이트 예산, 기존 Video·미디어 탐지·의존성 검사 및 새 구성 검사는 5/5 통과했다. 로그는 `build/nested-audio-sdk-builder.log`, `build/nested-audio-sdk-tests-linked.log`와 같은 이름의 XML이다. 첫 실행은 격리 키트에서 기존 OpenH264 리소스를 찾지 못해 시작에 실패했고 해당 라이브러리를 리소스 경로로 연결한 후 재실행했다. 기존 검사는 변경하지 않았다.
+
+Windows x64와 Linux x86-64용 FFmpeg도 별도 키트로 교차 빌드하여 오디오 디코더와 demuxer의 구성 출력을 확인했다. 이는 각 운영체제에서의 실행이나 배포 검증이 아니다. 기존에 설치되었거나 다른 제품이 사용하는 비디오 전용 FFmpeg는 교체하지 않았다. 아래 내용은 과거 버전의 기록이다.
+
 > 아래 빌드 경로와 명령은 당시 기록이다. 클린 빌드 후 과거 산출물은 남지 않으며 현재 절차는 [BuildLayout.md](BuildLayout.md)와 [Packaging.md](Packaging.md)를 따른다.
 
 이 문서는 0.2 시점의 기록이다. 현재 0.3의 Vision·OpenCV와 전체 회귀 검증은 VisionVerification.md를 따른다.

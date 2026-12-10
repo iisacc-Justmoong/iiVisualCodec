@@ -56,6 +56,23 @@ struct TimedVideo final {
     // differs from the stream matrix (identity when the stream has none).
     bool frame_display_matrix_differs = false;
 };
+// Bounded audio decoding retains each decoded block's original stream PTS.
+// Samples are detached, interleaved float32 values with no resampling, device
+// access or filesystem access. The caller owns synchronization and mixing.
+struct AudioLimits final {
+    std::size_t input_bytes=512*1024*1024,decoded_bytes=512*1024*1024;
+    std::size_t sample_frames=64*1024*1024,chunks=1000000,packets=1000000;
+};
+struct AudioChunk final {
+    std::int64_t pts=0;
+    std::vector<float> samples;
+};
+struct Audio final {
+    std::uint32_t sample_rate=0,channels=0;
+    Rational time_base;
+    std::string codec;
+    std::vector<AudioChunk> chunks;
+};
 struct EncodeOptions final {
     Container container = Container::matroska;
     Codec codec = Codec::ffv1;
@@ -80,6 +97,12 @@ struct StreamInventory final {
 // it does not interrupt an individual backend call. No partial video is returned.
 [[nodiscard]] Result<TimedVideo> decode_with_timing(std::span<const std::uint8_t>, Limits = {},
                                                    const std::function<bool()>& cancelled = {});
+// stream_index is the actual container stream index, not its audio ordinal.
+// Unknown timestamps, changing formats, non-finite samples and unsupported
+// layouts fail without returning partial output. Cancellation is cooperative
+// between demux packets and decoded blocks; backend calls are not interruptible.
+[[nodiscard]] Result<Audio> decode_audio(std::span<const std::uint8_t>,std::uint32_t stream_index,
+                                        AudioLimits = {},const std::function<bool()>& cancelled = {});
 [[nodiscard]] Result<std::vector<std::uint8_t>> encode(std::span<const FrameView>,
                                                     EncodeOptions = {}, Limits = {});
 }

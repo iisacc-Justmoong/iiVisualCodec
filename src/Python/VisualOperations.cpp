@@ -12,6 +12,9 @@
 #include <iiVisualCodec/YolactInstance.h>
 #include <iiVisualCodec/PanoramaProjectionConverter.h>
 #include <iiVisualCodec/ReliefExtrusion.h>
+#include <iiVisualCodec/MeshPrimitives.h>
+#include <iiVisualCodec/SolidExtrusion.h>
+#include <iiVisualCodec/SolidBoolean.h>
 #if IIVISUALCODEC_PYTHON_VIDEO
 #include <iiVisualCodec/MediaImportProbe.h>
 #endif
@@ -305,7 +308,41 @@ PYBIND11_MODULE(iivisualcodec,m) {
     py::class_<v::geometry::Mesh>(m,"Mesh").def(py::init<>()).def_readwrite("name",&v::geometry::Mesh::name)
         .def_readwrite("positions",&v::geometry::Mesh::positions).def_readwrite("normals",&v::geometry::Mesh::normals)
         .def_readwrite("texcoords",&v::geometry::Mesh::texcoords).def_readwrite("indices",&v::geometry::Mesh::indices)
-        .def_readwrite("material",&v::geometry::Mesh::material).def_readwrite("source_faces",&v::geometry::Mesh::source_faces);
+        .def_readwrite("material",&v::geometry::Mesh::material).def_readwrite("source_faces",&v::geometry::Mesh::source_faces)
+        .def_readwrite("face_materials",&v::geometry::Mesh::face_materials).def_readwrite("face_attributes",&v::geometry::Mesh::face_attributes);
+    m.def("split_connected_components",[](const v::geometry::Mesh& mesh,std::size_t maximum_components) {
+        return take(v::geometry::split_connected_components(mesh,maximum_components));
+    },py::arg("mesh"),py::arg("maximum_components"));
+    m.def("split_edge_connected_components",[](const v::geometry::Mesh& mesh,std::size_t maximum_components) {
+        return take(v::geometry::split_edge_connected_components(mesh,maximum_components));
+    },py::arg("mesh"),py::arg("maximum_components"));
+    m.def("surface_of_revolution",[](const std::vector<std::array<double,3>>& input,std::uint32_t segments) {
+        std::vector<v::geometry::RevolutionPoint> profile;profile.reserve(input.size());
+        for (const auto& item:input) profile.push_back({item[0],item[1],item[2]});
+        return take(v::geometry::surface_of_revolution(profile,segments));
+    },py::arg("profile"),py::arg("radial_segments"));
+    m.def("textured_box",[](v::geometry::Vec3 half_size,bool cross_layout) {
+        return take(v::geometry::textured_box(half_size,cross_layout));
+    },py::arg("half_size"),py::arg("cross_layout")=false);
+    py::enum_<v::geometry::DepthMeshProjection>(m,"DepthMeshProjection")
+        .value("plane",v::geometry::DepthMeshProjection::plane)
+        .value("two_sided_plane",v::geometry::DepthMeshProjection::two_sided_plane)
+        .value("cylinder",v::geometry::DepthMeshProjection::cylinder)
+        .value("sphere",v::geometry::DepthMeshProjection::sphere)
+        .value("solid",v::geometry::DepthMeshProjection::solid)
+        .value("two_sided_solid",v::geometry::DepthMeshProjection::two_sided_solid);
+    py::class_<v::geometry::DepthMeshOptions>(m,"DepthMeshOptions").def(py::init<>())
+        .def_readwrite("projection",&v::geometry::DepthMeshOptions::projection)
+        .def_readwrite("horizontal_segments",&v::geometry::DepthMeshOptions::horizontal_segments)
+        .def_readwrite("vertical_segments",&v::geometry::DepthMeshOptions::vertical_segments)
+        .def_readwrite("width_metres",&v::geometry::DepthMeshOptions::width_metres)
+        .def_readwrite("height_metres",&v::geometry::DepthMeshOptions::height_metres)
+        .def_readwrite("depth_metres",&v::geometry::DepthMeshOptions::depth_metres)
+        .def_readwrite("base_radius_metres",&v::geometry::DepthMeshOptions::base_radius_metres)
+        .def_readwrite("thickness_metres",&v::geometry::DepthMeshOptions::thickness_metres);
+    m.def("depth_mapped_mesh",[](const v::image::Image& image,const v::geometry::DepthMeshOptions& options) {
+        return take(v::geometry::depth_mapped_mesh(image.view(),options));
+    },py::arg("image"),py::arg("options"));
     py::class_<v::geometry::ReliefOptions>(m,"ReliefOptions")
         .def(py::init([](double pixel,double depth){return v::geometry::ReliefOptions{pixel,depth};}))
         .def_readwrite("pixel_size_metres",&v::geometry::ReliefOptions::pixel_size_metres)
@@ -324,10 +361,33 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def("execute",[](const v::geometry::CanvasOutlineExtrusion& self,const v::image::Image& image,v::geometry::ReliefOptions o){return take(self.execute(image.view(),o));});
     py::class_<v::geometry::SelectionMaskExtrusion>(m,"SelectionMaskExtrusion").def(py::init<>())
         .def("execute",[](const v::geometry::SelectionMaskExtrusion& self,const v::vision::Mask& mask,v::geometry::ReliefOptions o){return take(self.execute({mask.width,mask.height,0,mask.values},o));});
+    py::class_<v::geometry::SolidExtrusionOptions>(m,"SolidExtrusionOptions").def(py::init<>())
+        .def_readwrite("width_metres",&v::geometry::SolidExtrusionOptions::width_metres)
+        .def_readwrite("height_metres",&v::geometry::SolidExtrusionOptions::height_metres)
+        .def_readwrite("depth_metres",&v::geometry::SolidExtrusionOptions::depth_metres)
+        .def_readwrite("minimum_alpha",&v::geometry::SolidExtrusionOptions::minimum_alpha);
+    py::class_<v::geometry::SolidMaskExtrusion>(m,"SolidMaskExtrusion").def(py::init<>())
+        .def("execute",[](const v::geometry::SolidMaskExtrusion& self,const v::vision::Mask& mask,v::geometry::SolidExtrusionOptions o){
+            return take(self.execute({mask.width,mask.height,0,mask.values},o));});
     py::class_<v::geometry::VectorPathExtrusion>(m,"VectorPathExtrusion").def(py::init<>())
         .def("execute",[](const v::geometry::VectorPathExtrusion& self,const v::geometry::VectorPath& path,v::geometry::ReliefOptions o){return take(self.execute(path,o));});
 
 #if IIVISUALCODEC_PYTHON_VIDEO
+    m.def("decode_audio",[](py::bytes bytes,std::uint32_t stream_index,std::size_t input_bytes,
+                            std::size_t decoded_bytes,std::size_t sample_frames,std::size_t chunks,std::size_t packets){
+        auto data=read_bytes(bytes);
+        v::video::AudioLimits limits{input_bytes,decoded_bytes,sample_frames,chunks,packets};
+        auto audio=[&] {py::gil_scoped_release release;return take(v::video::decode_audio(data,stream_index,limits));}();
+        py::dict result;result["sample_rate"]=audio.sample_rate;result["channels"]=audio.channels;
+        result["time_base"] = py::make_tuple(audio.time_base.numerator,audio.time_base.denominator);
+        result["codec"]=audio.codec;py::list blocks;
+        for(const auto& block:audio.chunks){py::dict item;item["pts"]=block.pts;
+            item["samples_f32_native"]=py::bytes(reinterpret_cast<const char*>(block.samples.data()),block.samples.size()*sizeof(float));
+            blocks.append(std::move(item));}
+        result["chunks"]=std::move(blocks);return result;
+    },py::arg("bytes"),py::arg("stream_index"),py::arg("input_bytes")=v::video::AudioLimits{}.input_bytes,
+       py::arg("decoded_bytes")=v::video::AudioLimits{}.decoded_bytes,py::arg("sample_frames")=v::video::AudioLimits{}.sample_frames,
+       py::arg("chunks")=v::video::AudioLimits{}.chunks,py::arg("packets")=v::video::AudioLimits{}.packets);
     m.def("inspect_video_streams",[](py::bytes bytes){
         auto data=read_bytes(bytes);const auto streams=take(v::video::inspect_streams(data));py::dict result;
         result["video"]=streams.video;result["audio"]=streams.audio;result["subtitle"]=streams.subtitle;
@@ -347,18 +407,47 @@ PYBIND11_MODULE(iivisualcodec,m) {
 #endif
 #if IIVISUALCODEC_PYTHON_ASSET3D
     py::enum_<v::geometry::UpAxis>(m,"UpAxis").value("y",v::geometry::UpAxis::y).value("z",v::geometry::UpAxis::z);
+    py::enum_<v::geometry::AuxiliaryTexture>(m,"AuxiliaryTexture")
+        .value("bump",v::geometry::AuxiliaryTexture::bump)
+        .value("specular_color",v::geometry::AuxiliaryTexture::specular_color)
+        .value("opacity",v::geometry::AuxiliaryTexture::opacity)
+        .value("shininess",v::geometry::AuxiliaryTexture::shininess)
+        .value("self_illumination",v::geometry::AuxiliaryTexture::self_illumination)
+        .value("reflectivity",v::geometry::AuxiliaryTexture::reflectivity)
+        .value("roughness",v::geometry::AuxiliaryTexture::roughness)
+        .value("depth",v::geometry::AuxiliaryTexture::depth);
     py::class_<v::geometry::Transform>(m,"Transform").def(py::init<>()).def_readwrite("matrix",&v::geometry::Transform::matrix);
     py::class_<v::geometry::Texture>(m,"Texture").def(py::init<>()).def_readwrite("name",&v::geometry::Texture::name)
         .def_readwrite("format_hint",&v::geometry::Texture::format_hint)
         .def_property("bytes",[](const v::geometry::Texture& o){return write_bytes(o.bytes);},[](v::geometry::Texture& o,py::bytes b){o.bytes=read_bytes(b);});
     py::class_<v::geometry::Material>(m,"Material").def(py::init<>()).def_readwrite("name",&v::geometry::Material::name)
         .def_readwrite("base_color",&v::geometry::Material::base_color).def_readwrite("metallic",&v::geometry::Material::metallic)
-        .def_readwrite("roughness",&v::geometry::Material::roughness).def_readwrite("base_color_texture",&v::geometry::Material::base_color_texture);
+        .def_readwrite("roughness",&v::geometry::Material::roughness).def_readwrite("base_color_texture",&v::geometry::Material::base_color_texture)
+        .def_readwrite("double_sided",&v::geometry::Material::double_sided).def_readwrite("alpha_mode",&v::geometry::Material::alpha_mode)
+        .def_readwrite("alpha_cutoff",&v::geometry::Material::alpha_cutoff)
+        .def_readwrite("auxiliary_textures",&v::geometry::Material::auxiliary_textures);
     py::class_<v::geometry::Node>(m,"Node").def(py::init<>()).def_readwrite("name",&v::geometry::Node::name)
         .def_readwrite("parent",&v::geometry::Node::parent).def_readwrite("transform",&v::geometry::Node::transform).def_readwrite("meshes",&v::geometry::Node::meshes);
     py::class_<v::geometry::Scene>(m,"Scene").def(py::init<>()).def_readwrite("metres_per_unit",&v::geometry::Scene::metres_per_unit)
         .def_readwrite("up_axis",&v::geometry::Scene::up_axis).def_readwrite("meshes",&v::geometry::Scene::meshes)
         .def_readwrite("materials",&v::geometry::Scene::materials).def_readwrite("textures",&v::geometry::Scene::textures).def_readwrite("nodes",&v::geometry::Scene::nodes);
+    py::class_<v::geometry::Limits>(m,"GeometryLimits").def(py::init<>())
+        .def_readwrite("input_bytes",&v::geometry::Limits::input_bytes)
+        .def_readwrite("output_bytes",&v::geometry::Limits::output_bytes)
+        .def_readwrite("vertices",&v::geometry::Limits::vertices).def_readwrite("indices",&v::geometry::Limits::indices)
+        .def_readwrite("meshes",&v::geometry::Limits::meshes).def_readwrite("nodes",&v::geometry::Limits::nodes)
+        .def_readwrite("materials",&v::geometry::Limits::materials).def_readwrite("texture_bytes",&v::geometry::Limits::texture_bytes)
+        .def_readwrite("files",&v::geometry::Limits::files).def_readwrite("depth",&v::geometry::Limits::depth);
+    py::class_<v::geometry::SolidBooleanLimits>(m,"SolidBooleanLimits").def(py::init<>())
+        .def_readwrite("geometry",&v::geometry::SolidBooleanLimits::geometry)
+        .def_readwrite("maximum_face_pairs",&v::geometry::SolidBooleanLimits::maximum_face_pairs)
+        .def_readwrite("maximum_working_bytes",&v::geometry::SolidBooleanLimits::maximum_working_bytes);
+    py::class_<v::geometry::SolidSceneUnion>(m,"SolidSceneUnion").def(py::init<>())
+        .def("execute",[](const v::geometry::SolidSceneUnion& self,const v::geometry::Scene& scene,
+                          const v::geometry::SolidBooleanLimits& limits) {
+            return take(self.execute(scene,limits));
+        },py::arg("scene"),py::arg("limits"));
+    m.def("unify_scene",[](const v::geometry::Scene& scene) {return take(v::geometry::unify_scene(scene));},py::arg("scene"));
     py::enum_<v::asset3d::Format>(m,"AssetFormat").value("glb",v::asset3d::Format::glb).value("gltf",v::asset3d::Format::gltf)
         .value("obj",v::asset3d::Format::obj).value("stl_binary",v::asset3d::Format::stl_binary).value("stl_ascii",v::asset3d::Format::stl_ascii)
         .value("ply_binary",v::asset3d::Format::ply_binary).value("ply_ascii",v::asset3d::Format::ply_ascii)

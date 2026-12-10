@@ -53,23 +53,36 @@ def verify_cmake_cache(cache_path, source, prefix, flags):
     return hashlib.sha256(contents).hexdigest()
 
 
+def relocate_pkgconfig(path, prefix):
+    """Make an installed pkg-config file follow its own SDK prefix.
+
+    The file is caller-owned. Rewriting only its known installation paths
+    keeps compiler options and third-party dependencies intact.
+    """
+    text = path.read_text().replace(str(prefix / "lib"), "${prefix}/lib").replace(str(prefix / "include"), "${prefix}/include")
+    text = text.replace(f"prefix={prefix}", "prefix=${pcfiledir}/../..")
+    path.write_text(text)
+
+
 def ffmpeg_configure_flags(configure, prefix, system):
-    """Describe the selected video backend, including its PNG dependency.
+    """Describe the selected media backend and its explicit dependencies.
 
     The caller supplies the source, installation prefix and host identity. The
     returned arguments do not access the filesystem or launch a process.
     With autodetection disabled, zlib must be requested explicitly: FFmpeg
     otherwise disables the requested PNG encoder and decoder without failing.
+    Opus decoding also requires swresample, even though callers receive the
+    decoder's original PCM format and perform their own timeline resampling.
     """
     flags = [str(configure), f"--prefix={prefix}", "--enable-shared", "--disable-static",
              "--disable-gpl", "--disable-nonfree", "--disable-version3", "--disable-autodetect",
              "--enable-zlib", "--disable-programs", "--disable-doc", "--disable-network", "--disable-avdevice",
-             "--disable-avfilter", "--disable-swresample", "--disable-debug", "--disable-everything",
-             "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-swscale", "--enable-libopenh264",
-             "--enable-decoder=h264,hevc,vp9,av1,mpeg4,mjpeg,ffv1,rawvideo,png",
+             "--disable-avfilter", "--disable-debug", "--disable-everything",
+             "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-swscale", "--enable-swresample", "--enable-libopenh264",
+             "--enable-decoder=h264,hevc,vp9,av1,mpeg4,mjpeg,ffv1,rawvideo,png,aac,ac3,eac3,alac,flac,mp3,opus,vorbis,pcm_u8,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_f64le",
              "--enable-encoder=ffv1,mpeg4,mjpeg,rawvideo,png,libopenh264",
-             "--enable-parser=h264,hevc,vp9,av1,mpeg4video,mjpeg",
-             "--enable-demuxer=matroska,mov,avi", "--enable-muxer=matroska,mp4,mov,avi",
+             "--enable-parser=h264,hevc,vp9,av1,mpeg4video,mjpeg,aac,ac3,flac,mpegaudio,opus,vorbis",
+             "--enable-demuxer=matroska,mov,avi,wav,mp3,flac,ogg,aac", "--enable-muxer=matroska,mp4,mov,avi",
              "--enable-bsf=av1_frame_merge,extract_extradata,vp9_superframe_split"]
     if system == "Darwin":
         flags += ["--enable-videotoolbox", "--enable-encoder=h264_videotoolbox,hevc_videotoolbox",
@@ -139,6 +152,7 @@ def main():
             # Install in prefix/lib while retaining the @rpath install name.
             install = [arg for arg in command if not str(arg).startswith("SHAREDLIB_DIR=")]
             run([*install, "install-shared"])
+            relocate_pkgconfig(prefix / "lib/pkgconfig/openh264.pc", prefix)
         elif name == "FFmpeg":
             if os.name == "nt":
                 raise RuntimeError("Build FFmpeg with an MSYS2 shell/toolchain; pass its pkg-config prefix to CMake")
@@ -149,9 +163,7 @@ def main():
             # pkg-config's prefix/libdir/include paths must follow a relocated
             # SDK kit, rather than pointing back into this checkout.
             for pc in (prefix / "lib/pkgconfig").glob("lib*.pc"):
-                text = pc.read_text().replace(str(prefix / "lib"), "${prefix}/lib").replace(str(prefix / "include"), "${prefix}/include")
-                text = text.replace(f"prefix={prefix}", "prefix=${pcfiledir}/../..")
-                pc.write_text(text)
+                relocate_pkgconfig(pc, prefix)
         else:
             flags = ["cmake", "-S", source, "-B", binary, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
                      f"-DCMAKE_INSTALL_PREFIX={prefix}", f"-DCMAKE_PREFIX_PATH={prefix}",

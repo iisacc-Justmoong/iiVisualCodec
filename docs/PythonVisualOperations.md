@@ -5,6 +5,8 @@ RGBA 픽셀과 마스크는 Python `bytes`에서 소유형 데이터 객체로 �
 메시·마스크·번들도 Python이 소유한다. 오류는 Python 예외로 전달한다.
 파일 저장, 모델 공급, 추적 상태와 실행 순서는 Python 호출자가 관리한다.
 
+Video 구성의 `decode_audio(data, stream_index, ...)`는 컨테이너 바이트와 실제 스트림 인덱스를 받아 샘플레이트·채널 수·시간 기준·코덱 및 PTS가 있는 PCM 블록을 반환한다. 블록의 `samples_f32_native`는 호스트 바이트 순서의 인터리브 float32 바이트이며 호출자가 소유한다. 입력·디코딩 크기와 샘플·블록·패킷 예산을 인자로 제한한다. 리샘플링과 장치 출력을 수행하지 않으며 미지원 입력은 예외로 보고한다.
+
 정지 이미지·공간·영상 인식·메시 객체는 기본 구성요소이며 동영상 탐지와
 장면 번들 교환은 각각 Video와 Asset3D를 빌드한 경우에만 제공한다.
 `SubjectSegmentationBackend`와 `SkySegmentationBackend`의 호출자 구현은

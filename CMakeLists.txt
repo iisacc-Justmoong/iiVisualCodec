@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(iiVisualCodec VERSION 0.4.4 LANGUAGES C CXX)
+project(iiVisualCodec VERSION 0.5.0 LANGUAGES C CXX)
 include(./cmake/ModuleImports.cmake)
 include(cmake/InstallPrefix.cmake)
 visual_set_install_prefix()
@@ -56,6 +56,9 @@ set(_visual_public_headers
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Vision/OpenCVBridge.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/Geometry.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/ReliefExtrusion.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/MeshPrimitives.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/SolidExtrusion.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Geometry/SolidBoolean.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset3D/Asset3D.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset3D/SceneAssetPayload.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/CAD/CadCodec.h"
@@ -123,8 +126,29 @@ visual_library(iiVisualCodecSpatial Spatial src/Spatial/Spatial.cpp src/Spatial/
 target_link_libraries(iiVisualCodecSpatial PUBLIC iiVisualCodec::Image)
 visual_library(iiVisualCodecVision Vision src/Vision/Vision.cpp src/Vision/VisionOperations.cpp src/Vision/YolactInstance.cpp)
 target_link_libraries(iiVisualCodecVision PUBLIC iiVisualCodec::Image)
-visual_library(iiVisualCodecGeometry Geometry src/Geometry/Geometry.cpp src/Geometry/ReliefExtrusion.cpp)
+# Embed the serial, private Manifold kernel directly in Geometry. The vendored
+# adapter has operation-local IDs and no shared mutable configuration or cache.
+# OBJECT linkage keeps static consumers independent of a private CMake target.
+set(_solid_kernel_root "${CMAKE_CURRENT_SOURCE_DIR}/third_party/manifold")
+set(_solid_kernel_sources boolean3 boolean_result constructors csg_tree edge_op execution_impl
+    face_op impl manifold minkowski polygon properties quickhull sdf smoothing sort subdivision tree2d)
+list(TRANSFORM _solid_kernel_sources PREPEND "${_solid_kernel_root}/src/")
+list(TRANSFORM _solid_kernel_sources APPEND ".cpp")
+add_library(iiVisualCodecSolidKernel OBJECT ${_solid_kernel_sources})
+target_compile_features(iiVisualCodecSolidKernel PRIVATE cxx_std_23)
+target_include_directories(iiVisualCodecSolidKernel PRIVATE "${_solid_kernel_root}/include")
+target_compile_definitions(iiVisualCodecSolidKernel PRIVATE MANIFOLD_PAR=-1 MANIFOLD_NO_IOSTREAM MANIFOLD_NO_FILESYSTEM)
+set_target_properties(iiVisualCodecSolidKernel PROPERTIES POSITION_INDEPENDENT_CODE ON
+    CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+if(IIVISUALCODEC_SANITIZE AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(iiVisualCodecSolidKernel PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+endif()
+visual_library(iiVisualCodecGeometry Geometry src/Geometry/Geometry.cpp src/Geometry/ReliefExtrusion.cpp src/Geometry/MeshPrimitives.cpp src/Geometry/SolidExtrusion.cpp src/Geometry/SolidBoolean.cpp src/Geometry/SolidRepair.cpp $<TARGET_OBJECTS:iiVisualCodecSolidKernel>)
+target_include_directories(iiVisualCodecGeometry PRIVATE "${_solid_kernel_root}/include")
+target_compile_definitions(iiVisualCodecGeometry PRIVATE MANIFOLD_PAR=-1 MANIFOLD_NO_IOSTREAM MANIFOLD_NO_FILESYSTEM)
 target_link_libraries(iiVisualCodecGeometry PUBLIC iiVisualCodec::Image)
+install(FILES "${_solid_kernel_root}/LICENSE" "${_solid_kernel_root}/AUTHORS"
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/iiVisualCodec-Manifold)
 set(IIVISUALCODEC_COMPONENTS Image Spatial Vision Geometry)
 if(IIVISUALCODEC_NCNN)
     find_package(ncnn CONFIG REQUIRED)
@@ -335,7 +359,16 @@ if(BUILD_TESTING)
     add_executable(iiVisualCodec_relief_extrusion tests/relief_extrusion.cpp)
     target_link_libraries(iiVisualCodec_relief_extrusion PRIVATE iiVisualCodec::Geometry)
     add_test(NAME iiVisualCodec.relief_extrusion COMMAND iiVisualCodec_relief_extrusion)
+    find_package(Threads REQUIRED)
+    add_executable(iiVisualCodec_solid_boolean tests/solid_boolean.cpp)
+    target_link_libraries(iiVisualCodec_solid_boolean PRIVATE iiVisualCodec::Geometry Threads::Threads)
+    add_test(NAME iiVisualCodec.solid_boolean COMMAND iiVisualCodec_solid_boolean)
     if(IIVISUALCODEC_PYTHON)
+        if(IIVISUALCODEC_VIDEO)
+            add_test(NAME iiVisualCodec.python_audio_decode COMMAND "${CMAKE_COMMAND}" -E env
+                "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_audio_decode.py")
+        endif()
         add_test(NAME iiVisualCodec.python_visual_operations COMMAND "${CMAKE_COMMAND}" -E env
             "PYTHONPATH=$<TARGET_FILE_DIR:iivisualcodec>" "${Python3_EXECUTABLE}" -B
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/python_visual_operations.py")
@@ -411,6 +444,8 @@ if(BUILD_TESTING)
     add_test(NAME iiVisualCodec.legacy COMMAND iiVisualCodec_legacy)
     visual_resource_test(iiVisualCodec.dependencies "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/dependencies.py")
+    add_test(NAME iiVisualCodec.audio_backend_dependencies COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/audio_backend_dependencies.py")
 endif()
 install(FILES ${_visual_public_headers} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiVisualCodec)
 install(FILES src/Compatibility/ImageCodec.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/iiImageCodec)

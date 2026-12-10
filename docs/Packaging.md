@@ -1,5 +1,7 @@
 # 의존성과 패키지 전달
 
+표준 FFmpeg 부트스트랩은 비디오 코덱 외에 오디오 디코더와 Opus에 필요한 공유 `swresample`을 명시적으로 빌드한다. OpenH264와 FFmpeg의 pkg-config 파일은 각 파일의 설치 위치를 기준으로 prefix를 해석하도록 기록해 Workspace를 옮겨도 이전 경로를 참조하지 않게 한다. 이 설정은 새로 빌드한 키트에 적용되며 기존 공유 라이브러리를 자동으로 교체하지 않는다. 소비 제품은 새 키트의 런타임 의존성도 함께 배치해야 한다.
+
 0.4는 Geometry·Asset3D·CAD를 추가한다. Assimp 6.0.5와 OCCT 8.0.1은 공식 소스 archive 및 SHA-256을 고정한다. 각각 `bootstrap_dependencies.py --only 3d`, `--only cad`로 빌드한다. 공통 Geometry만 요청하면 두 백엔드와 OpenCV·FFmpeg·OpenUSD를 탐색하지 않는다. 기존 스테이지에는 `python3 -B tools/stage_package.py --refresh-geometry --destination resources/staging/relocated` 후 `cmake --install build --prefix "$PWD/resources/staging/relocated"`로 새 모듈을 합친다.
 
 OCCT는 공유 라이브러리이며 LGPL 본문·헤더 예외·정확한 원본 archive·실제 빌드 명령을 함께 제공한다. Assimp의 BSD 고지도 동봉한다. OCCT 8.0의 STEP/IGES가 요구하는 XCAF·TKV3d 등의 내부 종속성은 빌드하지만 Qt·OpenGL 렌더러·Draw·샘플은 비활성화한다. Assimp는 지정된 importer/exporter와 시스템 zlib를 사용하고 Draco·도구·샘플·상류 테스트는 제외한다. 현재 검증은 GeometryVerification.md에 있다.

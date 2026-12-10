@@ -70,7 +70,7 @@
       "document_id": "urn:iisacc:document:affea32c2b3c6aa46dff95dfa436862dbfc0a67fdcb3feaabb6cb32260d21981",
       "source": "docs/Geometry.md",
       "agent_json": "docs/Geometry.agent.json",
-      "source_sha256": "9ff1c806f372dab12d57db544ad3543e569e119fd0e79e955894803be7a96f39",
+      "source_sha256": "d3dfc256ded216230fc671cc787cd45aeba36a36d7684dc734f19665c8b0400f",
       "role": "guide"
     },
     {
@@ -112,7 +112,7 @@
       "document_id": "urn:iisacc:document:58cb520811e6848839c66c260ead943b4890cb137c126cce323a8286d29bb3f2",
       "source": "docs/Packaging.md",
       "agent_json": "docs/Packaging.agent.json",
-      "source_sha256": "005a8bc47ccf0088b9267b30132b7f13e23daba90db1dbcfca4044a808cade08",
+      "source_sha256": "b7fd73e364a3e846a83e8faa215f2de6df3e7eeddb3e7e32b1119f345aeb935f",
       "role": "guide"
     },
     {
@@ -126,7 +126,7 @@
       "document_id": "urn:iisacc:document:163aaf71ea8b5fbc36bc90f978379027e87c3e993a59f64c6d3bdcd490983fb8",
       "source": "docs/PythonVisualOperations.md",
       "agent_json": "docs/PythonVisualOperations.agent.json",
-      "source_sha256": "fa28b7636cd0dc3a63f5e12cdf1b8ccf16c1c466f6f7f76e2c5240443517864f",
+      "source_sha256": "bde0f6dc7d790bb021da721d6af4c2f45e715eba497fcf4ccb067af1a452b0ab",
       "role": "guide"
     },
     {
@@ -189,14 +189,14 @@
       "document_id": "urn:iisacc:document:5032de34abc09327f75ecb1759c16b92b51526e7d8ae9fc3534538a9d83dc6e7",
       "source": "docs/Verification.md",
       "agent_json": "docs/Verification.agent.json",
-      "source_sha256": "60118bc97ce86f098f93b2f905f8678ced14b27352b09733c441fd84c65f265d",
+      "source_sha256": "063137c547cb1aaf08545b032cc4474d0c1576dcbe1d9c1c4a4e33703fef1f3b",
       "role": "evidence"
     },
     {
       "document_id": "urn:iisacc:document:887460cd332ba926214722b489916141387a7efb4ea4469e8c01b424511da208",
       "source": "docs/Video.md",
       "agent_json": "docs/Video.agent.json",
-      "source_sha256": "7eebfc6dcc48f07b199ed52db73b3c50ea89f42d6254a33c186215cae3adb1fa",
+      "source_sha256": "913e06596af907a906d7f1f82b8ae4f3bcef6208190a743502f6802ce975c4e2",
       "role": "guide"
     },
     {
