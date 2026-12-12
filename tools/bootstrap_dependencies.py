@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import platform
 import shutil
 import subprocess
@@ -21,10 +21,18 @@ def extract(archive, destination):
     # hardlinks and path traversal rather than trusting archive member names.
     with tarfile.open(archive) as tar:
         members = tar.getmembers()
-        prefix = Path(members[0].name).parts[0]
+        if not members:
+            raise ValueError("empty dependency archive")
+        first = PurePosixPath(members[0].name)
+        if not first.parts:
+            raise ValueError("unsafe dependency archive path")
+        prefix = first.parts[0]
         for member in members:
-            parts = Path(member.name).parts
-            if not parts or parts[0] != prefix or ".." in parts or Path(member.name).is_absolute():
+            posix = PurePosixPath(member.name)
+            windows = PureWindowsPath(member.name)
+            parts = posix.parts
+            if (not parts or parts[0] != prefix or ".." in parts or posix.is_absolute()
+                    or windows.drive or windows.root or "\\" in member.name):
                 raise ValueError("unsafe dependency archive path")
             if member.issym() or member.islnk():
                 raise ValueError("dependency archive contains a link")
@@ -42,7 +50,9 @@ def verify_cmake_cache(cache_path, source, prefix, flags):
         if line and not line.startswith(("//", "#")) and ":" in line and "=" in line:
             key, value = line.split("=", 1)
             cache[key.split(":", 1)[0]] = value
-    if cache.get("CMAKE_HOME_DIRECTORY") != str(source) or cache.get("CMAKE_INSTALL_PREFIX") != str(prefix):
+    if (not cache.get("CMAKE_HOME_DIRECTORY") or not cache.get("CMAKE_INSTALL_PREFIX")
+            or Path(cache["CMAKE_HOME_DIRECTORY"]) != Path(source)
+            or Path(cache["CMAKE_INSTALL_PREFIX"]) != Path(prefix)):
         raise ValueError("--resume configuration source/prefix does not match")
     for flag in flags:
         if isinstance(flag, str) and flag.startswith("-D"):
@@ -59,8 +69,16 @@ def relocate_pkgconfig(path, prefix):
     The file is caller-owned. Rewriting only its known installation paths
     keeps compiler options and third-party dependencies intact.
     """
-    text = path.read_text().replace(str(prefix / "lib"), "${prefix}/lib").replace(str(prefix / "include"), "${prefix}/include")
-    text = text.replace(f"prefix={prefix}", "prefix=${pcfiledir}/../..")
+    text = path.read_text()
+    variants = {str(prefix), prefix.as_posix()}
+    for base in variants:
+        for separator in ("/", "\\"):
+            text = text.replace(f"{base}{separator}lib", "${prefix}/lib")
+            text = text.replace(f"{base}{separator}include", "${prefix}/include")
+    lines = text.splitlines(keepends=True)
+    text = "".join("prefix=${pcfiledir}/../.." + line[len(line.rstrip("\r\n")):]
+                   if line.rstrip("\r\n") in {f"prefix={base}" for base in variants} else line
+                   for line in lines)
     path.write_text(text)
 
 

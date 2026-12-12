@@ -36,7 +36,7 @@ class WorkspaceRunnerTest(unittest.TestCase):
         def execute(args, **kwargs):
             path = Path(kwargs["cwd"])
             self.assertTrue(path.is_relative_to(ROOT / "resources/.t"))
-            self.assertEqual(args[-1], str(path / "input"))
+            self.assertEqual(Path(args[-1]), path / "input")
             self.assertEqual(kwargs["env"]["TMPDIR"], str(path))
             seen.append(path)
             return subprocess.CompletedProcess(args, 0)

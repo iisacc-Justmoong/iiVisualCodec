@@ -34,6 +34,11 @@ class ArchiveTests(unittest.TestCase):
                 bootstrap.verify_cmake_cache(path, Path("/source"), Path("/prefix"), [])
             path.write_text("CMAKE_HOME_DIRECTORY:INTERNAL=/source\nCMAKE_INSTALL_PREFIX:PATH=/prefix\nCMAKE_BUILD_TYPE:STRING=Release\n")
             self.assertEqual(len(bootstrap.verify_cmake_cache(path, Path("/source"), Path("/prefix"), ["-DCMAKE_BUILD_TYPE=Release"])), 64)
+            native_source = Path(directory) / "source"
+            native_prefix = Path(directory) / "prefix"
+            path.write_text(f"CMAKE_HOME_DIRECTORY:INTERNAL={native_source.as_posix()}\nCMAKE_INSTALL_PREFIX:PATH={native_prefix.as_posix()}\n")
+            self.assertEqual(len(bootstrap.verify_cmake_cache(path, native_source, native_prefix, [])), 64)
+            path.write_text("CMAKE_HOME_DIRECTORY:INTERNAL=/source\nCMAKE_INSTALL_PREFIX:PATH=/prefix\nCMAKE_BUILD_TYPE:STRING=Release\n")
             for source, prefix, flags in [("/other", "/prefix", []), ("/source", "/other", []),
                                            ("/source", "/prefix", ["-DCMAKE_BUILD_TYPE=Debug"])]:
                 with self.assertRaises(ValueError):
@@ -98,6 +103,10 @@ class ArchiveTests(unittest.TestCase):
             root = Path(temporary)
             for name, kind in [("release/../../escaped", tarfile.REGTYPE),
                                ("/absolute/file", tarfile.REGTYPE),
+                               ("C:/absolute/file", tarfile.REGTYPE),
+                               ("C:relative/file", tarfile.REGTYPE),
+                               ("release\\..\\escaped", tarfile.REGTYPE),
+                               ("\\\\server\\share\\file", tarfile.REGTYPE),
                                ("release/link", tarfile.SYMTYPE),
                                ("release/link", tarfile.LNKTYPE),
                                ("release/device", tarfile.CHRTYPE)]:

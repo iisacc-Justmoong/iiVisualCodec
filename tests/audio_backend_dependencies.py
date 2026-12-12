@@ -40,6 +40,9 @@ class AudioBackendDependencies(unittest.TestCase):
             bootstrap.relocate_pkgconfig(pc, prefix)
             self.assertEqual(pc.read_text(), "prefix=${pcfiledir}/../..\nlibdir=${prefix}/lib\n"
                              "includedir=${prefix}/include\nLibs: -L${libdir} -lopenh264\n")
+            pc.write_text(f"prefix={prefix}\nlibdir={prefix / 'lib'}\nincludedir={prefix / 'include'}\n")
+            bootstrap.relocate_pkgconfig(pc, prefix)
+            self.assertEqual(pc.read_text(), "prefix=${pcfiledir}/../..\nlibdir=${prefix}/lib\nincludedir=${prefix}/include\n")
 
 
 if __name__ == "__main__":
