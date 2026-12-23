@@ -51,8 +51,10 @@ auto scene = visual::usd::Document::create();
 // scene->write("scene.usdz", visual::usd::Format::usdz);
 ```
 
-Image and video codecs operate entirely on memory. File reads and atomic
-publication belong to the caller (normally iiFileProvider). USD also provides
+Image codecs and the legacy video sequence APIs operate on memory. Video 0.5.2
+also accepts caller-owned random-access byte readers and streaming output sinks;
+frames and audio blocks are decoded on demand without retaining a complete file.
+File reads and atomic publication belong to the caller (normally iiFileProvider). USD also provides
 explicit native file/resolver I/O because scene composition and USDZ packages
 can reference local assets. `Document::write` rejects existing destinations.
 
@@ -149,3 +151,10 @@ tools/prepare_python_bindings.py` before configuring, or explicitly disable it w
 subject or sky models.
 
 The optional `iiVisualCodec::NeuralSegmentation` component provides explicit local CPU subject and sky masks through C++ and Python; callers supply trusted models. Enable `IIVISUALCODEC_NCNN` and see `docs/VisionSemanticSegmentation.md` for the model, resource, and memory contracts. Use iiSDKBuilder as the standard build entry point; iiSDKCore Contracts is the common build foundation.
+
+---
+수정: Codex (GPT-6) · 2026-12-14 01:24 KST · 호출자 주입 영상 스트리밍 인터페이스 설명
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-14T01:24:50+09:00 | 호출자 주입 영상 스트리밍 인터페이스 설명

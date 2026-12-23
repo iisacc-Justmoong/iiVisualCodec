@@ -24,6 +24,8 @@ class AudioBackendDependencies(unittest.TestCase):
                 self.assertTrue({"aac", "ac3", "eac3", "alac", "flac", "mp3", "opus", "vorbis",
                                  "pcm_u8", "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_f64le"}
                                 <= values["--enable-decoder"])
+                encoder_flags = [flag for flag in flags if flag.startswith("--enable-encoder=")]
+                self.assertTrue(any("aac" in flag.split("=", 1)[1].split(",") for flag in encoder_flags))
                 self.assertTrue({"wav", "mp3", "flac", "ogg", "aac", "mov", "matroska", "avi"}
                                 <= values["--enable-demuxer"])
                 self.assertIn("--enable-swresample", flags)

@@ -7,6 +7,8 @@
 #endif
 #include "Pixel_p.h"
 #include <algorithm>
+#include <cstring>
+#include <optional>
 #include <iiVisualCodec/ExportOperations.h>
 #include <iiVisualCodec/VisionOperations.h>
 #include <iiVisualCodec/YolactInstance.h>
@@ -76,6 +78,50 @@ std::vector<std::uint8_t> read_bytes(const py::bytes& value) {
 py::bytes write_bytes(const std::vector<std::uint8_t>& value) {
     return py::bytes(reinterpret_cast<const char*>(value.data()),value.size());
 }
+
+#if IIVISUALCODEC_PYTHON_VIDEO
+// Python owns the source and callback. The returned adapter borrows them only
+// during one synchronous native call and reacquires the GIL for each read.
+v::video::StreamInput python_video_source(std::uint64_t length,const py::function& reader) {
+    return {length,[&reader](std::uint64_t offset,std::span<std::uint8_t> destination)->v::image::Result<std::size_t> {
+        py::gil_scoped_acquire acquire;
+        try {
+            const auto part=reader(offset,destination.size());
+            if(!py::isinstance<py::bytes>(part))
+                return std::unexpected(v::image::Error{v::image::ErrorCode::invalid_input,"Video source must return bytes"});
+            const auto bytes=py::cast<std::string>(part);
+            if(bytes.size()>destination.size())
+                return std::unexpected(v::image::Error{v::image::ErrorCode::invalid_input,"Video source returned too many bytes"});
+            if(!bytes.empty())std::memcpy(destination.data(),bytes.data(),bytes.size());
+            return bytes.size();
+        } catch(const std::exception& error) {
+            return std::unexpected(v::image::Error{v::image::ErrorCode::codec_failure,error.what()});
+        }
+    }};
+}
+py::dict python_video_summary(const v::video::StreamVideoSummary& value) {
+    py::dict result;
+    const auto& info=value.display.video;
+    result["width"]=info.width;result["height"]=info.height;
+    result["time_base"]=py::make_tuple(info.time_base.numerator,info.time_base.denominator);
+    result["frame_rate"]=py::make_tuple(info.frame_rate.numerator,info.frame_rate.denominator);
+    result["duration"]=info.duration;result["codec"]=info.codec;result["container"]=value.display.container;
+    result["sample_aspect_ratio"]=py::make_tuple(value.display.sample_aspect_ratio.numerator,value.display.sample_aspect_ratio.denominator);
+    result["has_display_matrix"]=value.display.has_display_matrix;result["display_matrix"]=value.display.display_matrix;
+    result["rotation_degrees"]=value.display.rotation_degrees;result["rotation_tag"]=value.display.rotation_tag;
+    result["video_streams"]=value.streams.video;result["audio_streams"]=value.streams.audio;
+    result["video_indices"]=value.video_indices;result["audio_indices"]=value.audio_indices;
+    result["subtitle_streams"]=value.streams.subtitle;result["attachment_streams"]=value.streams.attachment;
+    result["data_streams"]=value.streams.data;result["other_streams"]=value.streams.other;result["frames"]=value.frames;
+    result["complete"]=value.complete;result["frame_display_matrix_differs"]=value.frame_display_matrix_differs;
+    return result;
+}
+py::dict python_video_frame(const v::video::Frame& frame) {
+    py::dict result;result["width"]=frame.image.width;result["height"]=frame.image.height;
+    result["rgba"]=write_bytes(frame.image.rgba);result["pts"]=frame.pts;result["duration"]=frame.duration;
+    return result;
+}
+#endif
 
 // A Python override receives a temporary owned copy, so it cannot retain a
 // dangling view of caller-owned native image memory after the call returns.
@@ -373,6 +419,114 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def("execute",[](const v::geometry::VectorPathExtrusion& self,const v::geometry::VectorPath& path,v::geometry::ReliefOptions o){return take(self.execute(path,o));});
 
 #if IIVISUALCODEC_PYTHON_VIDEO
+    m.def("inspect_video_stream",[](std::uint64_t length,const py::function& reader){
+        auto source=python_video_source(length,reader);
+        auto result=[&]{py::gil_scoped_release release;return v::video::inspect_stream(source);}();
+        return python_video_summary(take(std::move(result)));
+    },py::arg("length"),py::arg("read_at"));
+    m.def("visit_video_stream",[](std::uint64_t length,const py::function& reader,const py::function& visitor,
+                                   std::size_t max_frame_bytes){
+        auto source=python_video_source(length,reader);v::video::Limits limits;limits.decoded_bytes=max_frame_bytes;
+        v::video::StreamFrameVisitor receive=[&](std::uint64_t index,const v::video::Frame& frame)->v::image::Result<bool>{
+            py::gil_scoped_acquire acquire;
+            try {return py::cast<bool>(visitor(index,python_video_frame(frame)));}
+            catch(const std::exception& error){return std::unexpected(v::image::Error{v::image::ErrorCode::codec_failure,error.what()});}
+        };
+        auto result=[&]{py::gil_scoped_release release;return v::video::decode_stream(source,receive,limits);}();
+        return python_video_summary(take(std::move(result)));
+    },py::arg("length"),py::arg("read_at"),py::arg("visitor"),
+       py::arg("max_frame_bytes")=v::video::Limits{}.decoded_bytes);
+    m.def("read_video_frame_at_pts",[](std::uint64_t length,const py::function& reader,std::int64_t pts,
+                                       std::size_t max_frame_bytes){
+        auto source=python_video_source(length,reader);v::video::Limits limits;limits.decoded_bytes=max_frame_bytes;
+        auto result=[&]{py::gil_scoped_release release;return v::video::decode_frame_at_pts(source,pts,limits);}();
+        return python_video_frame(take(std::move(result)));
+    },py::arg("length"),py::arg("read_at"),py::arg("pts"),
+       py::arg("max_frame_bytes")=v::video::Limits{}.decoded_bytes);
+    m.def("read_video_frame_covering_pts",[](std::uint64_t length,const py::function& reader,std::int64_t pts,
+                                              std::size_t max_frame_bytes){
+        auto source=python_video_source(length,reader);v::video::Limits limits;limits.decoded_bytes=max_frame_bytes;
+        auto result=[&]{py::gil_scoped_release release;return v::video::decode_frame_covering_pts(source,pts,limits);}();
+        auto selected=take(std::move(result));auto value=python_video_frame(selected.frame);
+        value["next_pts"]=py::cast(selected.next_pts);value["end_of_stream"]=selected.end_of_stream;
+        value["frame_display_matrix_differs"]=selected.frame_display_matrix_differs;return value;
+    },py::arg("length"),py::arg("read_at"),py::arg("pts"),
+       py::arg("max_frame_bytes")=v::video::Limits{}.decoded_bytes);
+    m.def("visit_audio_stream",[](std::uint64_t length,const py::function& reader,std::uint32_t stream_index,
+                                   const py::function& visitor,std::optional<std::int64_t> start_pts,std::size_t max_block_bytes){
+        auto source=python_video_source(length,reader);
+        v::video::StreamAudioVisitor receive=[&](const v::video::AudioStreamInfo& info,const v::video::AudioChunk& chunk)->v::image::Result<bool>{
+            py::gil_scoped_acquire acquire;
+            try {
+                py::dict block;block["sample_rate"]=info.sample_rate;block["channels"]=info.channels;
+                block["time_base"]=py::make_tuple(info.time_base.numerator,info.time_base.denominator);
+                block["pts"]=chunk.pts;
+                block["samples_f32_native"]=py::bytes(reinterpret_cast<const char*>(chunk.samples.data()),chunk.samples.size()*sizeof(float));
+                return py::cast<bool>(visitor(block));
+            } catch(const std::exception& error){return std::unexpected(v::image::Error{v::image::ErrorCode::codec_failure,error.what()});}
+        };
+        auto result=[&]{py::gil_scoped_release release;return v::video::decode_audio_stream(source,stream_index,receive,start_pts,max_block_bytes);}();
+        const auto summary=take(std::move(result));py::dict value;
+        value["sample_rate"]=summary.info.sample_rate;value["channels"]=summary.info.channels;
+        value["time_base"]=py::make_tuple(summary.info.time_base.numerator,summary.info.time_base.denominator);
+        value["codec"]=summary.info.codec;value["sample_frames"]=summary.sample_frames;
+        value["chunks"]=summary.chunks;value["complete"]=summary.complete;return value;
+    },py::arg("length"),py::arg("read_at"),py::arg("stream_index"),py::arg("visitor"),
+       py::arg("start_pts")=std::nullopt,py::arg("max_block_bytes")=512*1024*1024);
+    // Python buffers are copied before releasing the GIL; the synchronous
+    // native encoder borrows only these private snapshots and returns bytes.
+    m.def("encode_video_with_audio",[](const std::vector<py::bytes>& pictures,std::uint32_t width,std::uint32_t height,
+                                      py::bytes pcm,std::uint32_t sample_rate,std::uint32_t channels,
+                                      int frame_rate_numerator,int frame_rate_denominator){
+        v::video::Limits limits;
+        if(pictures.empty() || pictures.size()>limits.frames || !width || !height ||
+           width>limits.image.dimension || height>limits.image.dimension ||
+           std::uint64_t(width)*height>limits.image.pixel_bytes/4 ||
+           frame_rate_numerator<=0 || frame_rate_denominator<=0)
+            throw py::value_error("Invalid video frame dimensions, count or rate");
+        const auto frameBytes=std::size_t(width)*height*4;
+        if(frameBytes>limits.decoded_bytes/pictures.size()) throw py::value_error("Video input exceeds the byte budget");
+        std::vector<std::vector<std::uint8_t>> storage;storage.reserve(pictures.size());
+        for(const auto& picture:pictures){auto bytes=read_bytes(picture);if(bytes.size()!=frameBytes)throw py::value_error("Each frame must be packed RGBA");storage.push_back(std::move(bytes));}
+        const auto audioBytes=read_bytes(pcm);
+        if(audioBytes.size()%sizeof(float) || audioBytes.size()>limits.decoded_bytes-frameBytes*pictures.size())
+            throw py::value_error("Audio input exceeds the byte budget or is not float32 PCM");
+        std::vector<float> samples(audioBytes.size()/sizeof(float));
+        if(!audioBytes.empty())std::memcpy(samples.data(),audioBytes.data(),audioBytes.size());
+        std::vector<v::video::FrameView> frames;frames.reserve(storage.size());
+        for(std::size_t i=0;i<storage.size();++i)
+            frames.push_back({{width,height,v::image::PixelFormat::rgba8,0,storage[i]},static_cast<std::int64_t>(i),1});
+        v::video::EncodeOptions options;options.container=v::video::Container::mp4;options.codec=v::video::Codec::h264;
+        options.time_base={frame_rate_denominator,frame_rate_numerator};
+        auto result=[&]{py::gil_scoped_release release;return v::video::encode_with_audio(frames,{samples,sample_rate,channels},options,limits);}();
+        return write_bytes(take(std::move(result)));
+    },py::arg("frames_rgba"),py::arg("width"),py::arg("height"),py::arg("samples_f32_native"),
+      py::arg("sample_rate"),py::arg("channels"),py::arg("frame_rate_numerator"),py::arg("frame_rate_denominator")=1);
+    // The Python callback runs synchronously under the GIL. Only its current
+    // returned frame and an optional owned PCM snapshot are borrowed natively.
+    m.def("encode_video_sequence",[](py::function producer,std::uint32_t width,std::uint32_t height,
+                                     std::size_t frame_count,int frame_rate_numerator,int frame_rate_denominator,
+                                     py::object pcm,std::uint32_t sample_rate,std::uint32_t channels){
+        if(frame_rate_numerator<=0 || frame_rate_denominator<=0)throw py::value_error("Invalid video frame rate");
+        std::vector<float> samples;std::optional<v::video::AudioView> audio;
+        if(!pcm.is_none()){
+            auto bytes=read_bytes(pcm.cast<py::bytes>());
+            if(bytes.size()%sizeof(float) || bytes.size()>v::video::AudioLimits{}.decoded_bytes)
+                throw py::value_error("Audio must be bounded native-endian float32 PCM");
+            samples.resize(bytes.size()/sizeof(float));
+            if(!bytes.empty())std::memcpy(samples.data(),bytes.data(),bytes.size());
+            audio=v::video::AudioView{samples,sample_rate,channels};
+        }
+        v::video::FrameProducer source=[&](std::size_t index)->v::image::Result<v::image::Image>{
+            auto bytes=read_bytes(producer(index).cast<py::bytes>());
+            return v::image::Image{width,height,std::move(bytes)};
+        };
+        v::video::EncodeOptions options;options.container=v::video::Container::mp4;options.codec=v::video::Codec::h264;
+        options.time_base={frame_rate_denominator,frame_rate_numerator};
+        return write_bytes(take(v::video::encode_sequence(width,height,frame_count,source,audio,options)));
+    },py::arg("frame_rgba"),py::arg("width"),py::arg("height"),py::arg("frame_count"),
+      py::arg("frame_rate_numerator"),py::arg("frame_rate_denominator")=1,
+      py::arg("samples_f32_native")=py::none(),py::arg("sample_rate")=48000,py::arg("channels")=2);
     m.def("decode_audio",[](py::bytes bytes,std::uint32_t stream_index,std::size_t input_bytes,
                             std::size_t decoded_bytes,std::size_t sample_frames,std::size_t chunks,std::size_t packets){
         auto data=read_bytes(bytes);

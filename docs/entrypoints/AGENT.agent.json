@@ -10,26 +10,26 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "89e962abcfd47d5f857656b46f918004dd89da686b20d217830ca5fce28bb126",
-    "bytes": 2104,
-    "line_count": 23,
+    "sha256": "a9f308e298dde5285dce1dadd4df92659c50ac339021c755d9c354e9051cf9ee",
+    "bytes": 1030,
+    "line_count": 14,
     "encoding": "utf-8",
     "language": "ko"
   },
   "document": {
-    "title": "iiVisualCodec 작업 지침",
+    "title": "iiVisualCodec 에이전트 진입점",
     "role": "instructions",
     "authority": "markdown_source"
   },
   "blocks": [
     {
-      "id": "b000001",
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
-      "raw": "# iiVisualCodec 작업 지침\n",
+      "raw": "# iiVisualCodec 에이전트 진입점\n",
       "level": 1,
-      "title": "iiVisualCodec 작업 지침"
+      "title": "iiVisualCodec 에이전트 진입점",
+      "id": "b000001"
     },
     {
       "id": "b000002",
@@ -39,137 +39,96 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
-      "kind": "paragraph",
+      "kind": "list",
       "start_line": 3,
-      "end_line": 3,
-      "raw": "C++23과 표준·iiSDK의 공개 인터페이스를 사용한다. SDK 소스와 헤더는 src/에서 함께 유지한다. 새 네이티브 경로에 Qt 의존성을 추가하지 않는다.\n"
+      "end_line": 7,
+      "raw": "- 이 프로젝트의 작업 규칙은 [AGENTS.md](AGENTS.md)와 Workspace 지침을 따른다.\n- 사람용 문서와 구조화된 에이전트 문서는 [문서 색인](docs/agent-index.json)에서 찾는다. Markdown 원문이 최신 계약이다.\n- 비디오·오디오 인코딩과 한도는 [비디오와 공간 비디오](docs/Video.md), Python 호출은 [Python 영상 객체 API](docs/PythonVisualOperations.md)를 따른다.\n- iiSDKBuilder를 빌드 진입점으로 사용하고 산출물은 `build/`, 필요한 입력과 의존성은 `resources/`에 둔다. 실제 앱이나 GUI 실행은 명시적으로 요청된 경우에만 한다.\n- Workspace에서 `python3 -B Docs/SyncAgentDocuments.py SDK/iiVisualCodec`로 등록된 진입 문서의 파생본을 동기화한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "이 프로젝트의 작업 규칙은 [AGENTS.md](AGENTS.md)와 Workspace 지침을 따른다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "사람용 문서와 구조화된 에이전트 문서는 [문서 색인](docs/agent-index.json)에서 찾는다. Markdown 원문이 최신 계약이다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "비디오·오디오 인코딩과 한도는 [비디오와 공간 비디오](docs/Video.md), Python 호출은 [Python 영상 객체 API](docs/PythonVisualOperations.md)를 따른다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "iiSDKBuilder를 빌드 진입점으로 사용하고 산출물은 `build/`, 필요한 입력과 의존성은 `resources/`에 둔다. 실제 앱이나 GUI 실행은 명시적으로 요청된 경우에만 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Workspace에서 `python3 -B Docs/SyncAgentDocuments.py SDK/iiVisualCodec`로 등록된 진입 문서의 파생본을 동기화한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000003"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 4,
-      "end_line": 4,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
-      "id": "b000005",
+      "kind": "thematic_break",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "---\n",
+      "id": "b000005"
+    },
+    {
       "kind": "paragraph",
-      "start_line": 5,
-      "end_line": 5,
-      "raw": "빌드 산출물은 저장소의 build/에 둔다. 백엔드 자료, 설치 스테이징, 테스트 임시 작업 공간은 resources/에 두고 테스트 후 임시 자료를 정리한다. 소스 변경 시 관련 docs/와 tests/를 함께 갱신한다. README.md는 영어, docs/ 문서는 한국어로 작성한다. 기존 작업과 사용자 파일을 보존한다. 플랫폼별 소스 이식과 실제 실행 검증을 구분한다.\n"
-    },
-    {
-      "id": "b000006",
-      "kind": "blank",
-      "start_line": 6,
-      "end_line": 6,
-      "raw": "\n"
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "작성: Codex (GPT-6) · 2026-12-13 19:20 KST\n",
+      "id": "b000006"
     },
     {
       "id": "b000007",
-      "kind": "html",
-      "start_line": 7,
-      "end_line": 7,
-      "raw": "<!-- workspace-docs:agent:start -->\n"
+      "kind": "blank",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "\n"
     },
     {
-      "id": "b000008",
       "kind": "heading",
-      "start_line": 8,
-      "end_line": 8,
-      "raw": "## 문서 구조와 에이전트 탐색\n",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "## 작성·변경 기록\n",
       "level": 2,
-      "title": "문서 구조와 에이전트 탐색"
+      "title": "작성·변경 기록",
+      "id": "b000008"
     },
     {
       "id": "b000009",
       "kind": "blank",
-      "start_line": 9,
-      "end_line": 9,
+      "start_line": 13,
+      "end_line": 13,
       "raw": "\n"
     },
     {
-      "id": "b000010",
       "kind": "list",
-      "start_line": 10,
-      "end_line": 16,
-      "raw": "- 프로젝트 루트의 `README.md`는 사람용 영문 진입 문서이며 `AGENT.md`는 에이전트 진입점이다.\n- 하위 인간용 Markdown과 구조화된 agent JSON을 함께 유지한다. Markdown이 원본이며 JSON은 원문 해시와 줄 범위를 가진 파생 문서이다.\n- 먼저 [docs/agent-index.json](docs/agent-index.json)에서 관련 문서와 JSON 투영을 찾는다. 원문 SHA-256이 다르면 현재 Markdown을 읽고 투영을 갱신한다.\n- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.\n- 기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.\n- 이 문서 재편 지침은 과거 작업의 기능 구현·배포를 자동 재개하라는 요청이 아니다. 현재 사용자의 작업 범위를 우선한다.\n- 문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.\n",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "- 작성: Codex | 2026-12-13T19:20:09+09:00 | 누락된 에이전트 진입점을 현재 규칙과 문서 색인에 연결한다.\n",
       "items": [
         {
           "marker": "-",
-          "text": "프로젝트 루트의 `README.md`는 사람용 영문 진입 문서이며 `AGENT.md`는 에이전트 진입점이다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "하위 인간용 Markdown과 구조화된 agent JSON을 함께 유지한다. Markdown이 원본이며 JSON은 원문 해시와 줄 범위를 가진 파생 문서이다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "먼저 [docs/agent-index.json](docs/agent-index.json)에서 관련 문서와 JSON 투영을 찾는다. 원문 SHA-256이 다르면 현재 Markdown을 읽고 투영을 갱신한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "이 문서 재편 지침은 과거 작업의 기능 구현·배포를 자동 재개하라는 요청이 아니다. 현재 사용자의 작업 범위를 우선한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.",
+          "text": "작성: Codex | 2026-12-13T19:20:09+09:00 | 누락된 에이전트 진입점을 현재 규칙과 문서 색인에 연결한다.",
           "checked": null
         }
-      ]
-    },
-    {
-      "id": "b000011",
-      "kind": "blank",
-      "start_line": 17,
-      "end_line": 17,
-      "raw": "\n"
-    },
-    {
-      "id": "b000012",
-      "kind": "paragraph",
-      "start_line": 18,
-      "end_line": 18,
-      "raw": "Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.\n"
-    },
-    {
-      "id": "b000013",
-      "kind": "blank",
-      "start_line": 19,
-      "end_line": 19,
-      "raw": "\n"
-    },
-    {
-      "id": "b000014",
-      "kind": "fenced_code",
-      "start_line": 20,
-      "end_line": 22,
-      "raw": "```sh\npython3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiVisualCodec\n```\n",
-      "language": "sh",
-      "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiVisualCodec\n",
-      "closed": true
-    },
-    {
-      "id": "b000015",
-      "kind": "html",
-      "start_line": 23,
-      "end_line": 23,
-      "raw": "<!-- workspace-docs:agent:end -->\n"
+      ],
+      "id": "b000010"
     }
   ],
   "outline": [
@@ -177,56 +136,56 @@
       "block_id": "b000001",
       "parent_id": null,
       "level": 1,
-      "title": "iiVisualCodec 작업 지침",
-      "anchor": "iivisualcodec-작업-지침",
+      "title": "iiVisualCodec 에이전트 진입점",
+      "anchor": "iivisualcodec-에이전트-진입점",
       "start_line": 1
     },
     {
       "block_id": "b000008",
       "parent_id": "b000001",
       "level": 2,
-      "title": "문서 구조와 에이전트 탐색",
-      "anchor": "문서-구조와-에이전트-탐색",
-      "start_line": 8
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 12
     }
   ],
   "indexes": {
-    "directive_candidates": [
-      {
-        "block_id": "b000003",
-        "line": 3,
-        "text": "C++23과 표준·iiSDK의 공개 인터페이스를 사용한다. SDK 소스와 헤더는 src/에서 함께 유지한다. 새 네이티브 경로에 Qt 의존성을 추가하지 않는다.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000010",
-        "line": 13,
-        "text": "- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
-        "basis": "lexical_match",
-        "context": "list"
-      }
-    ],
-    "commands": [
-      {
-        "block_id": "b000014",
-        "language": "sh",
-        "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiVisualCodec\n"
-      }
-    ],
+    "directive_candidates": [],
+    "commands": [],
     "links": [
       {
-        "block_id": "b000010",
-        "label": "docs/agent-index.json",
+        "block_id": "b000003",
+        "label": "AGENTS.md",
+        "target": "AGENTS.md",
+        "kind": "relative",
+        "line": 3
+      },
+      {
+        "block_id": "b000003",
+        "label": "문서 색인",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 12
+        "line": 4
+      },
+      {
+        "block_id": "b000003",
+        "label": "비디오와 공간 비디오",
+        "target": "docs/Video.md",
+        "kind": "relative",
+        "line": 5
+      },
+      {
+        "block_id": "b000003",
+        "label": "Python 영상 객체 API",
+        "target": "docs/PythonVisualOperations.md",
+        "kind": "relative",
+        "line": 5
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

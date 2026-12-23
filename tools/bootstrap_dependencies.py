@@ -80,7 +80,7 @@ def ffmpeg_configure_flags(configure, prefix, system):
              "--disable-avfilter", "--disable-debug", "--disable-everything",
              "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-swscale", "--enable-swresample", "--enable-libopenh264",
              "--enable-decoder=h264,hevc,vp9,av1,mpeg4,mjpeg,ffv1,rawvideo,png,aac,ac3,eac3,alac,flac,mp3,opus,vorbis,pcm_u8,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_f64le",
-             "--enable-encoder=ffv1,mpeg4,mjpeg,rawvideo,png,libopenh264",
+             "--enable-encoder=ffv1,mpeg4,mjpeg,rawvideo,png,libopenh264,aac",
              "--enable-parser=h264,hevc,vp9,av1,mpeg4video,mjpeg,aac,ac3,flac,mpegaudio,opus,vorbis",
              "--enable-demuxer=matroska,mov,avi,wav,mp3,flac,ogg,aac", "--enable-muxer=matroska,mp4,mov,avi",
              "--enable-bsf=av1_frame_merge,extract_extradata,vp9_superframe_split"]
