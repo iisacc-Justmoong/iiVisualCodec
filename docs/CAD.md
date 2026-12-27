@@ -17,4 +17,13 @@ find_package(iiVisualCodec 0.4 CONFIG REQUIRED COMPONENTS CAD Asset3D)
 target_link_libraries(app PRIVATE iiVisualCodec::CAD iiVisualCodec::Asset3D)
 ```
 
+Windows에서는 `iiVisualCodec::CAD`를 링크하면 된다. 빌드 시 Open CASCADE의 미리 컴파일한 헤더에서 `M_PI`와 `M_PI_2`를 쓸 수 있도록 `iiVisualCodecCAD`에만 `_USE_MATH_DEFINES`를 적용한다. 공유 라이브러리를 만드는 쪽은 CMake가 정의한 `iiVisualCodecCAD_EXPORTS`로 `Shape`의 공개 비인라인 메서드와 `backend_version`을 내보낸다. 이 라이브러리를 사용하는 쪽은 설치된 CMake 타깃에서 `IIVISUALCODEC_CAD_DLL=1`을 전달받으므로 별도 매크로를 지정할 필요가 없다. 정적 라이브러리에는 DLL 가져오기 선언을 적용하지 않는다.
+
 Open CASCADE는 LGPL 2.1 및 헤더 예외이다. 동적 라이브러리로 빌드하고 원본 소스 archive·빌드 명령·라이선스·예외 원문을 패키지에 동봉한다. 예외를 SDK 전체의 무조건적인 허용 라이선스로 해석하지 않는다. 최종 제품은 라이브러리 교체 가능성·OCCT 사용 고지·해당 라이브러리 소스 제공 등의 배포 조건을 유지해야 한다. iiVisualCodec 자체 라이선스는 MIT이다. 라이브러리와 독립적인 애플리케이션 소스의 공개를 전제로 하는 구현 구조는 아니다. [공식 LGPL 예외 원문](https://github.com/Open-Cascade-SAS/OCCT/blob/V8_0_1/OCCT_LGPL_EXCEPTION.txt)과 [공식 버전](https://github.com/Open-Cascade-SAS/OCCT/releases/tag/V8_0_1)을 참고한다.
+
+---
+수정: Codex (GPT-6) · 2026-12-27 13:30 KST · Windows CAD 헤더의 수학 상수와 공유 라이브러리의 공개 API 내보내기 조건을 기록한다.
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-27T13:30:41+09:00 | Windows CAD 헤더의 수학 상수와 공유 라이브러리의 공개 API 내보내기 조건을 기록한다.

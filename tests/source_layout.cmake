@@ -1,6 +1,15 @@
 if(NOT SOURCE_ROOT)
     message(FATAL_ERROR "SOURCE_ROOT is required")
 endif()
+if(WINDOWS_CAD)
+    # The Windows CRT chooses its math constants at first inclusion. OCCT can
+    # include it while generating a precompiled header, before CadCodec.cpp.
+    list(FIND CAD_LOCAL "_USE_MATH_DEFINES" _visual_private_math)
+    list(FIND CAD_PUBLIC "_USE_MATH_DEFINES" _visual_public_math)
+    if(_visual_private_math EQUAL -1 OR NOT _visual_public_math EQUAL -1)
+        message(FATAL_ERROR "Windows CAD must enable _USE_MATH_DEFINES privately for OCCT headers")
+    endif()
+endif()
 if(EXISTS "${SOURCE_ROOT}/src/iiVisualCodec" OR EXISTS "${SOURCE_ROOT}/src/iiImageCodec")
     message(FATAL_ERROR "Source responsibilities must not repeat package names")
 endif()

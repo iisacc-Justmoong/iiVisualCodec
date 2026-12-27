@@ -165,6 +165,17 @@ endif()
 if(IIVISUALCODEC_CAD)
     find_package(OpenCASCADE 8.0.1 EXACT CONFIG REQUIRED COMPONENTS FoundationClasses ModelingData ModelingAlgorithms Visualization ApplicationFramework DataExchange)
     visual_library(iiVisualCodecCAD CAD src/CAD/CadCodec.cpp)
+    if(WIN32)
+        # OCCT 8.0.1 uses M_PI and M_PI_2 in inline geometry methods. The
+        # Windows CRT needs the opt-in before the first math header, including
+        # OCCT's precompiled headers. The public CAD API has no such dependency.
+        target_compile_definitions(iiVisualCodecCAD PRIVATE _USE_MATH_DEFINES)
+        if(BUILD_SHARED_LIBS)
+            # Only DLL consumers import the public calls. CMake defines
+            # iiVisualCodecCAD_EXPORTS for the shared library producer.
+            target_compile_definitions(iiVisualCodecCAD INTERFACE IIVISUALCODEC_CAD_DLL=1)
+        endif()
+    endif()
     target_include_directories(iiVisualCodecCAD SYSTEM PRIVATE ${OpenCASCADE_INCLUDE_DIR})
     target_link_libraries(iiVisualCodecCAD PUBLIC iiVisualCodec::Geometry PRIVATE TKDESTEP TKDEIGES TKMesh TKPrim TKBO TKTopAlgo TKShHealing)
     list(APPEND IIVISUALCODEC_COMPONENTS CAD)
@@ -305,8 +316,16 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_install_native.py" "${CMAKE_COMMAND}"
             "${IIVISUALCODEC_TEST_PROVIDER_PYTHON_DIR}" "@WORK@")
     endif()
+    # Inspect the generated CAD compilation contract without running a target
+    # executable. This also works when Windows is the cross-compilation target.
+    set(_visual_layout_args "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}")
+    if(WIN32 AND IIVISUALCODEC_CAD)
+        list(APPEND _visual_layout_args "-DWINDOWS_CAD=ON"
+            "-DCAD_LOCAL=$<TARGET_PROPERTY:iiVisualCodecCAD,COMPILE_DEFINITIONS>"
+            "-DCAD_PUBLIC=$<TARGET_PROPERTY:iiVisualCodecCAD,INTERFACE_COMPILE_DEFINITIONS>")
+    endif()
     add_test(NAME iiVisualCodec.source_layout COMMAND ${CMAKE_COMMAND}
-        "-DSOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake")
+        ${_visual_layout_args} -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/source_layout.cmake")
     foreach(contract IN ITEMS contracts color thumbnail spatial)
         add_executable(iiVisualCodec_${contract} tests/${contract}.cpp)
         target_link_libraries(iiVisualCodec_${contract} PRIVATE iiVisualCodec::Spatial)
