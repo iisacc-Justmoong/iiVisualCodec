@@ -26,6 +26,37 @@ int main() {
     CHECK(!encode_jpeg({24,24,PixelFormat::rgb8,0,solid},101));
     Limits limit; limit.pixel_bytes=15; CHECK(!decode(*png,limit));
     limit={}; limit.dimension=1; CHECK(!inspect(*png,limit));
+    {
+        // The trial buffer may be smaller than a PNG header. Preserve the
+        // exact compressed length and reject a budget one byte below it.
+        limit={}; limit.output_bytes=png->size();
+        auto exact=encode_png({2,2,PixelFormat::rgb8,8,rgb},limit);
+        CHECK(exact && *exact==*png);
+        --limit.output_bytes;
+        auto short_buffer=encode_png({2,2,PixelFormat::rgb8,8,rgb},limit);
+        CHECK(!short_buffer && short_buffer.error().code==ErrorCode::limit_exceeded);
+        limit.output_bytes=0;
+        auto none=encode_png(image->view(),limit);
+        CHECK(!none && none.error().code==ErrorCode::limit_exceeded);
+        // A flat frame should not retain a decoded-size allocation. Noisy
+        // RGBA takes the exact-size retry and must preserve all four channels.
+        std::vector<std::uint8_t> pixels(256*128*4,127);
+        const ImageView view{256,128,PixelFormat::rgba8,0,pixels};
+        auto flat=encode_png(view);
+        CHECK(flat && flat->capacity()<=flat->size()*2);
+        std::uint32_t state=17;
+        for (auto& value:pixels) {
+            state=state*1664525u+1013904223u;
+            value=static_cast<std::uint8_t>(state>>24);
+        }
+        auto noisy=encode_png(view);
+        CHECK(noisy && noisy->size()>pixels.size()/2);
+        auto restored=decode(*noisy);
+        CHECK(restored && restored->rgba==pixels);
+        limit={}; limit.output_bytes=noisy->size()-1;
+        auto refused=encode_png(view,limit);
+        CHECK(!refused && refused.error().code==ErrorCode::limit_exceeded);
+    }
     limit={}; limit.output_bytes=8; CHECK(!encode_png(image->view(),limit));
     CHECK(!encode_jpeg({24,24,PixelFormat::rgb8,0,solid},90,limit));
     limit={}; limit.input_bytes=2; CHECK(!decode(*png,limit));

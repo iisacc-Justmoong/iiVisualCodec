@@ -2,6 +2,7 @@
 #include "Jpeg_p.h"
 #include "Codec_p.h"
 #include <png.h>
+#include <algorithm>
 #include <cstdlib>
 #include <limits>
 #include <memory>
@@ -79,14 +80,33 @@ Result<std::vector<std::uint8_t>> encode_png(ImageView image,Limits limits) try 
     if (*row>std::numeric_limits<png_int_32>::max()) return error(ErrorCode::limit_exceeded,"PNG stride is too large");
     Png png; png.image.width=image.width; png.image.height=image.height;
     png.image.format=image.format==PixelFormat::rgb8?PNG_FORMAT_RGB:PNG_FORMAT_RGBA;
-    png_alloc_size_t size=0;
-    if (!png_image_write_to_memory(&png.image,nullptr,&size,0,image.pixels.data(),static_cast<png_int_32>(*row),nullptr))
-        return error(ErrorCode::codec_failure,png.image.message);
-    if (size>limits.output_bytes) return error(ErrorCode::limit_exceeded,"PNG output exceeds the byte budget");
-    std::vector<std::uint8_t> output(size);
-    if (!png_image_write_to_memory(&png.image,output.data(),&size,0,image.pixels.data(),static_cast<png_int_32>(*row),nullptr))
-        return error(ErrorCode::codec_failure,png.image.message);
-    output.resize(size); return detail::encode_metadata(std::move(output),Format::png,image.metadata,limits);
+    if (!limits.output_bytes) return error(ErrorCode::limit_exceeded,"PNG output exceeds the byte budget");
+    // A null destination also runs deflate. Try writing directly into at
+    // most half the checked RGBA footprint, never beyond the caller's cap.
+    // On allocation failure the old exact-size path remains available.
+    const auto trial=std::min(limits.output_bytes,std::size_t(image.width)*image.height*2);
+    std::vector<std::uint8_t> output;
+    try { output.resize(trial); } catch (const std::bad_alloc&) {}
+    png_alloc_size_t size=output.size();
+    const auto write=[&]() {
+        return png_image_write_to_memory(&png.image,output.empty()?nullptr:output.data(),&size,0,
+            image.pixels.data(),static_cast<png_int_32>(*row),nullptr);
+    };
+    const bool written=write()!=0;
+    if (!written || output.empty()) {
+        // libpng reports a larger size only for an insufficient buffer.
+        // Discard the partial payload before allocating the exact retry.
+        if (size<=output.size()) return error(ErrorCode::codec_failure,png.image.message);
+        if (size>limits.output_bytes) return error(ErrorCode::limit_exceeded,"PNG output exceeds the byte budget");
+        std::vector<std::uint8_t>{}.swap(output);
+        output.resize(size);
+        if (!write()) return error(ErrorCode::codec_failure,png.image.message);
+    }
+    output.resize(size);
+    // A flat image can be orders of magnitude smaller than the trial.
+    // Release the excess before returning a potentially long-lived PNG.
+    if (size<output.capacity()/2) output.shrink_to_fit();
+    return detail::encode_metadata(std::move(output),Format::png,image.metadata,limits);
 } catch (const std::bad_alloc&) { return error(ErrorCode::limit_exceeded,"PNG allocation failed"); }
 Result<std::vector<std::uint8_t>> encode_jpeg(ImageView image,int quality,Limits limits) try {
     auto row=stride(image,limits); if (!row) return std::unexpected(row.error());
