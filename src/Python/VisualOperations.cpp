@@ -180,6 +180,11 @@ PYBIND11_MODULE(iivisualcodec,m) {
         .def_readwrite("width",&v::image::Image::width).def_readwrite("height",&v::image::Image::height)
         .def_property("rgba",[](const v::image::Image& o){return write_bytes(o.rgba);},[](v::image::Image& o,py::bytes b){o.rgba=read_bytes(b);})
         .def_readwrite("metadata",&v::image::Image::metadata);
+    // Keep the GIL while native code borrows the Image's mutable pixel store.
+    // Only Python-owned bytes leave the call, including on a codec fallback.
+    m.def("encode_png_fast",[](const v::image::Image& image){
+        return write_bytes(take(v::image::encode_png_fast(image.view())));
+    },py::arg("image"),"Encode lossless PNG in memory using the interactive compression policy.");
     py::class_<v::image::ExportFormatCapabilities>(m,"ExportFormatCapabilities")
         .def_readonly("writable",&v::image::ExportFormatCapabilities::writable)
         .def_readonly("preserves_alpha",&v::image::ExportFormatCapabilities::preserves_alpha)

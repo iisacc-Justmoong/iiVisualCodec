@@ -1,4 +1,5 @@
 #include <iiVisualCodec/ImageCodec.h>
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -57,6 +58,34 @@ int main() {
         auto refused=encode_png(view,limit);
         CHECK(!refused && refused.error().code==ErrorCode::limit_exceeded);
     }
+    {
+        // A fast PNG is a separate lossless choice. Row padding, exact caps,
+        // straight alpha and uncompressible frames all share the input contract.
+        const ImageView padded{2,2,PixelFormat::rgb8,8,rgb};
+        auto quick=encode_png_fast(padded); CHECK(quick);
+        auto restored=decode(*quick); CHECK(restored && restored->rgba==decode(*png)->rgba);
+        limit={}; limit.output_bytes=quick->size();
+        auto exact=encode_png_fast(padded,limit); CHECK(exact && *exact==*quick);
+        limit.output_bytes=0;
+        auto none=encode_png_fast(padded,limit); CHECK(!none && none.error().code==ErrorCode::limit_exceeded);
+        CHECK(!encode_png_fast({2,2,PixelFormat::rgb8,2,rgb}));
+        CHECK(!encode_png_fast({2,2,PixelFormat::rgb8,std::numeric_limits<std::size_t>::max(),rgb}));
+        limit={}; limit.pixel_bytes=15; CHECK(!encode_png_fast(padded,limit));
+        std::vector<std::uint8_t> rgba(129*256*4,0x42);
+        const ImageView view{129,256,PixelFormat::rgba8,0,rgba};
+        auto flat=encode_png_fast(view); CHECK(flat && flat->capacity()<=flat->size()*2);
+        std::uint32_t state=521;
+        for (auto& value:rgba) {
+            state=state*1664525u+1013904223u;
+            value=std::uint8_t(state>>24);
+        }
+        auto noise=encode_png_fast(view); CHECK(noise && noise->size()>rgba.size()/2);
+        auto result=decode(*noise); CHECK(result && result->rgba==rgba);
+        auto normal=encode_png(view); CHECK(normal);
+        limit={}; limit.output_bytes=std::min(noise->size(),normal->size())-1;
+        auto tooSmall=encode_png_fast(view,limit);
+        CHECK(!tooSmall && tooSmall.error().code==ErrorCode::limit_exceeded);
+    }
     limit={}; limit.output_bytes=8; CHECK(!encode_png(image->view(),limit));
     CHECK(!encode_jpeg({24,24,PixelFormat::rgb8,0,solid},90,limit));
     limit={}; limit.input_bytes=2; CHECK(!decode(*png,limit));
@@ -99,6 +128,12 @@ int main() {
     for(auto format:{Format::png,Format::jpeg,Format::webp,Format::tiff}){
         auto bytes=encode(image->view(),format);CHECK(bytes);auto read=decode(*bytes);CHECK(read&&read->metadata.icc_profile==image->metadata.icc_profile);
     }
+    auto quick=encode_png_fast(image->view()); CHECK(quick);
+    auto taggedQuick=decode(*quick);
+    CHECK(taggedQuick && taggedQuick->rgba==image->rgba &&
+        taggedQuick->metadata.icc_profile==image->metadata.icc_profile &&
+        taggedQuick->metadata.dots_per_meter_x==3780 && taggedQuick->metadata.dots_per_meter_y==3780);
     image->metadata.icc_profile.resize(1024*1024+1);CHECK(!encode(image->view(),Format::png));
+    CHECK(!encode_png_fast(image->view()));
     std::cout << "image contracts passed: formats, alpha, profiles, EXIF 1-8 and bounds\n";
 }

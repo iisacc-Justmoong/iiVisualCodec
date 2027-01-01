@@ -13,6 +13,14 @@ except ValueError:
 
 pixels = bytes([255, 0, 0, 255, 0, 0, 0, 128])
 image = v.Image(2, 1, pixels)
+# Borrow the existing pixel span only for the synchronous encode.
+quick = v.encode_png_fast(image)
+assert quick.startswith(b"\x89PNG\r\n\x1a\n") and image.rgba == pixels
+try:
+    v.encode_png_fast(v.Image(2, 1, pixels[:-1]))
+    raise AssertionError("truncated frame accepted")
+except ValueError:
+    pass
 mask = v.Mask(2, 1, bytes([255, 128]))
 options = v.ReliefOptions(1.0, 2.0)
 canvas = v.CanvasOutlineExtrusion().execute(image, options)

@@ -2,6 +2,9 @@
 #include "Jpeg_p.h"
 #include "Codec_p.h"
 #include <png.h>
+#include <zlib.h>
+#include <csetjmp>
+#include <cstring>
 #include <algorithm>
 #include <cstdlib>
 #include <limits>
@@ -108,6 +111,85 @@ Result<std::vector<std::uint8_t>> encode_png(ImageView image,Limits limits) try 
     if (size<output.capacity()/2) output.shrink_to_fit();
     return detail::encode_metadata(std::move(output),Format::png,image.metadata,limits);
 } catch (const std::bad_alloc&) { return error(ErrorCode::limit_exceeded,"PNG allocation failed"); }
+namespace {
+#if defined(PNG_SETJMP_SUPPORTED) && defined(PNG_WRITE_FILTER_SUPPORTED) && \
+    defined(PNG_WRITE_CUSTOMIZE_COMPRESSION_SUPPORTED) && defined(PNG_WRITE_sRGB_SUPPORTED)
+// The caller owns both buffers until png_write_end. The libpng callback never
+// allocates, throws or retains pointers. A short write abandons this attempt
+// before touching the missing bytes; the public API discards the entire trial.
+struct PngDestination final {
+    std::uint8_t* bytes;
+    std::size_t capacity;
+    std::size_t written;
+};
+void PNGCBAPI append_png(png_structp writer,png_bytep bytes,png_size_t length) {
+    auto* destination=static_cast<PngDestination*>(png_get_io_ptr(writer));
+    if (length>destination->capacity-destination->written) png_error(writer,"PNG trial too small");
+    if (length) std::memcpy(destination->bytes+destination->written,bytes,length);
+    destination->written+=length;
+}
+// A failed speculative write is private. The regular encoder supplies the
+// final diagnostic, including caller limits, without libpng printing to stderr.
+void PNGCBAPI abort_png(png_structp writer,png_const_charp) { png_longjmp(writer,1); }
+
+// Keep setjmp in this leaf. No non-trivial object is created or destroyed
+// across a libpng jump. Both handles predate it and the mutable destination
+// lives in the caller. A fresh writer is used for each invocation.
+bool write_fast_png(PngDestination& destination,ImageView image,std::size_t row) {
+    auto* writer=png_create_write_struct(PNG_LIBPNG_VER_STRING,nullptr,abort_png,nullptr);
+    if (!writer) return false;
+    auto* info=png_create_info_struct(writer);
+    if (!info) {
+        png_destroy_write_struct(&writer,nullptr);
+        return false;
+    }
+    if (setjmp(png_jmpbuf(writer))) {
+        png_destroy_write_struct(&writer,&info);
+        return false;
+    }
+    png_set_write_fn(writer,&destination,append_png,nullptr);
+    png_set_IHDR(writer,info,image.width,image.height,8,
+        image.format==PixelFormat::rgb8?PNG_COLOR_TYPE_RGB:PNG_COLOR_TYPE_RGBA,
+        PNG_INTERLACE_NONE,PNG_COMPRESSION_TYPE_BASE,PNG_FILTER_TYPE_BASE);
+    if (!image.metadata || image.metadata->icc_profile.empty())
+        png_set_sRGB(writer,info,PNG_sRGB_INTENT_PERCEPTUAL);
+    // Paeth predicts smooth gradients without a per-row filter search.
+    // RLE avoids deflate's full match search while keeping the pixels intact.
+    png_set_filter(writer,PNG_FILTER_TYPE_BASE,PNG_FILTER_PAETH);
+    png_set_compression_level(writer,Z_BEST_SPEED);
+    png_set_compression_strategy(writer,Z_RLE);
+    png_write_info(writer,info);
+    for (std::size_t y=0;y<image.height;++y) png_write_row(writer,image.pixels.data()+y*row);
+    png_write_end(writer,info);
+    png_destroy_write_struct(&writer,&info);
+    return true;
+}
+#endif
+}
+
+// A failed or over-budget trial never escapes. Retrying the default path also
+// preserves callers whose original compressed frame just fits their byte cap.
+Result<std::vector<std::uint8_t>> encode_png_fast(ImageView image,Limits limits) {
+#if defined(PNG_SETJMP_SUPPORTED) && defined(PNG_WRITE_FILTER_SUPPORTED) && \
+    defined(PNG_WRITE_CUSTOMIZE_COMPRESSION_SUPPORTED) && defined(PNG_WRITE_sRGB_SUPPORTED)
+    auto row=stride(image,limits); if (!row) return std::unexpected(row.error());
+    if (*row>std::numeric_limits<png_int_32>::max()) return error(ErrorCode::limit_exceeded,"PNG stride is too large");
+    if (!limits.output_bytes) return error(ErrorCode::limit_exceeded,"PNG output exceeds the byte budget");
+    try {
+        std::vector<std::uint8_t> output(std::min(limits.output_bytes,std::size_t(image.width)*image.height*2));
+        PngDestination destination{output.data(),output.size(),0};
+        if (write_fast_png(destination,image,*row)) {
+            output.resize(destination.written);
+            if (output.size()<output.capacity()/2) output.shrink_to_fit();
+            auto result=detail::encode_metadata(std::move(output),Format::png,image.metadata,limits);
+            if (result || result.error().code!=ErrorCode::limit_exceeded) return result;
+        }
+    } catch (const std::bad_alloc&) {
+        // The normal encoder also supports an exact-size allocation.
+    }
+#endif
+    return encode_png(image,limits);
+}
 Result<std::vector<std::uint8_t>> encode_jpeg(ImageView image,int quality,Limits limits) try {
     auto row=stride(image,limits); if (!row) return std::unexpected(row.error());
     if (image.format!=PixelFormat::rgb8 || quality<1 || quality>100)

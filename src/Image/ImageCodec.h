@@ -47,6 +47,10 @@ struct Info final { Format format; std::uint32_t width, height; };
 // is retained; orientation must already be normalized (decode() does this).
 [[nodiscard]] Result<Image> thumbnail(ImageView, std::uint32_t edge, bool circular=true, Limits = {});
 [[nodiscard]] Result<std::vector<std::uint8_t>> encode_png(ImageView, Limits = {});
+// Opt-in lossless PNG for interactive output. Borrows pixels synchronously.
+// The compressed representation can differ. A short trial or unsupported
+// libpng configuration falls back to encode_png under the same limits.
+[[nodiscard]] Result<std::vector<std::uint8_t>> encode_png_fast(ImageView, Limits = {});
 // JPEG accepts RGB only. Alpha compositing and metadata policy belong to callers.
 [[nodiscard]] Result<std::vector<std::uint8_t>> encode_jpeg(ImageView, int quality = 90, Limits = {});
 struct EncodeOptions final {int quality=90;std::uint32_t matte_rgb=0xffffff;};
